@@ -485,6 +485,25 @@ function apply() {
   <div class="tw"><table class="num"><thead><tr><th>단지</th><th>공고</th><th>특별공급</th><th>1순위</th><th>당첨 발표</th><th>계약</th><th class="n">세대</th><th>상태</th></tr></thead><tbody>${A.map(x => { const [t, c] = st(x); return `<tr><td><a href="${h(x.url)}" target="_blank" rel="noopener" style="text-decoration:underline">${h(x.n.replace(/\(.*$/, ''))}</a><br><small style="color:var(--mut)">${(x.n.match(/[A-Z0-9-]+\s?블록|[A-Z0-9-]+BL/) || [''])[0] ? h((x.n.match(/[A-Z0-9-]+\s?블록|[A-Z0-9-]+BL/))[0]) + ' · ' : ''}${h(x.k)} · ${h(x.r)} · 입주 ${x.mv ? x.mv.slice(2, 4) + '.' + x.mv.slice(4) : '–'}</small></td><td>${dd(x.pb)}</td><td>${dd(x.sp[0])}</td><td>${dd(x.r1[0])}</td><td>${dd(x.win)}</td><td>${dd(x.ct[0])}~${dd(x.ct[1]).slice(-2)}</td><td class="n">${x.hh}</td><td>${c ? `<span class="soon" style="background:var(--${c})">${t}</span>` : `<small style="color:var(--mut)">${t}</small>`}</td></tr>`; }).join('')}</tbody></table></div>
   <p class="src">${h(D.apply.src)} · ${h(D.apply.asof).replace(/-/g, '.')} 조회 · 단지 이름을 누르면 청약홈 공고문으로 갑니다. 자격·일정은 반드시 공고문으로 확인.</p></div>`;
 }
+let pga = null;
+function ageSec(P, adm) {
+  const AR = P.r.filter(r => r.a); if (!AR.length || !P.ag) return '';
+  const all = AR[0], cur = AR.find(r => r.n == pga) || AR.find(r => r.n == adm) || all, sum = a => a.reduce((x, y) => x + y, 0);
+  const sh = (r, i) => r.a[i] / sum(r.a) * 100, grp = (r, I) => I.reduce((x, i) => x + sh(r, i), 0), pc = v => v.toFixed(1) + '%';
+  const mx = Math.max(...P.ag.map((_, i) => Math.max(sh(cur, i), sh(all, i))));
+  const tiles = [['아이 (0~9세)', [0]], ['10대', [1]], ['30·40대', [3, 4]], ['60세 이상', [6, 7, 8]]].map(([t, I]) => { const v = grp(cur, I), w = grp(all, I), d = v - w;
+    return `<div class="kpi"><small>${t}</small><b class="num">${pc(v)}</b>${cur != all ? `<small class="num">세종 ${pc(w)} · <span class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' : ''}${d.toFixed(1)}%p</span></small>` : ''}</div>`; }).join('');
+  const bars = P.ag.map((g, i) => { const v = sh(cur, i), w = sh(all, i);
+    return `<div style="display:grid;grid-template-columns:64px 1fr 92px;gap:8px;align-items:center;margin:6px 0"><small style="color:var(--mut)">${g.replace('80세 이상', '80+')}${/\d$/.test(g) ? '세' : ''}</small>
+    <div style="position:relative;height:16px;border-radius:6px;background:var(--bg2)"><div style="height:100%;width:${(v / mx * 100).toFixed(1)}%;border-radius:6px;background:var(--c3)"></div>${cur != all ? `<div title="세종 전체 ${pc(w)}" style="position:absolute;top:-3px;bottom:-3px;left:${(w / mx * 100).toFixed(1)}%;width:2px;background:var(--ink);opacity:.55"></div>` : ''}</div>
+    <small class="num" style="text-align:right">${pc(v)} · ${cur.a[i].toLocaleString()}명</small></div>`; }).join('');
+  const RK = AR.slice(1).filter(r => !/[읍면]$/.test(r.n)).map(r => [r.n, grp(r, [0])]).sort((a, b) => b[1] - a[1]);
+  return `<div class="sec"><h2>나이 구성</h2><p class="eyebrow">${h(cur.n == '세종특별자치시' ? '세종 전체' : cur.n)} · 10살 단위 주민등록 인구 비율${cur != all ? ' · 세로선은 세종 전체 비율' : ''}</p>
+  <div class="chips dchips" style="flex-wrap:nowrap;overflow-x:auto;margin:12px 0">${AR.map(r => `<button class="chip ${r == cur ? 'on' : ''}" data-pga="${h(r.n)}">${h(r.n == '세종특별자치시' ? '세종 전체' : r.n)}</button>`).join('')}</div>
+  <div class="kpis" style="margin-bottom:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${tiles}</div><div style="max-width:620px">${bars}</div>
+  <h3 style="font-size:15px;margin:18px 0 6px">아이(0~9세) 비율이 높은 동</h3><p class="eyebrow">읍·면 제외 · 세종 전체 ${pc(grp(all, [0]))}</p><div class="list">${RK.slice(0, 5).map(([n, v], i) => `<div class="row"><span><b>${i + 1}. ${h(n)}</b>${P.map[n] && P.map[n] != n ? `<small>${h(P.map[n])}</small>` : ''}</span><span class="r num">${pc(v)}</span></div>`).join('')}</div></div>
+`;
+}
 function popPage() {
   const P = D.pop; if (!P) return notfound();
   const M = P.mon, L = M.length - 1, ym = x => x.slice(2).replace('-', '.'), all = P.r[0], R = P.r.slice(1), nf = v => v == null ? '–' : v.toLocaleString();
@@ -497,13 +516,14 @@ function popPage() {
   const sp = r => { const v = r.p.map((x, i) => [i, x]).filter(x => x[1] != null); if (v.length < 2) return ''; const lo = Math.min(...v.map(x => x[1])), hi = Math.max(...v.map(x => x[1])), y = q => hi == lo ? 11 : 20 - (q - lo) / (hi - lo) * 18;
     return `<svg viewBox="0 0 84 22" width="84" height="22" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.6" points="${v.map(([i, q]) => `${(i / L * 82 + 1).toFixed(1)},${y(q).toFixed(1)}`).join(' ')}"/></svg>`; };
   const ga = g(all), rk = (A, t) => `<div><h3 style="font-size:15px;margin:14px 0 6px">${t}</h3><div class="list">${A.map(([n, v, p]) => `<div class="row"><span><b>${h(n)}</b><small>${nf(p)}명</small></span><span class="r num">${sg(v)}</span></div>`).join('')}</div></div>`;
-  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['인구']])}${ph('c3', '인구', '세종 동별 주민등록 인구와 세대, 1년 사이 얼마나 늘고 줄었는지.')}
+  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['인구']])}${ph('c3', '인구', '세종 동별 주민등록 인구와 세대, 1년 사이 얼마나 늘고 줄었는지, 나이 구성.')}
   <div class="kpis" style="margin-bottom:16px"><div class="kpi"><small>세종 인구(${ym(M[L])})</small><b class="num">${nf(all.p[L])}명</b></div><div class="kpi"><small>1년 변화(${ym(M[0])}→${ym(M[L])})</small><span class="num">${sg(ga)}명</span></div><div class="kpi"><small>세대수</small><b class="num">${nf(all.h[L])}세대</b></div><div class="kpi"><small>세대당 인구</small><b class="num">${(all.p[L] / all.h[L]).toFixed(2)}명</b></div></div>
   ${adm ? `<div class="note">${h(my)}${adm != my ? `은 행정동 '${h(adm)}'(${h(P.map[adm])}) 숫자에 함께 들어 있습니다. 인구 통계는 주민센터가 맡는 행정동 기준이라 법정동과 다릅니다.` : ` 행정동 숫자를 표에서 굵게 표시했습니다.`}</div>` : ''}
   <div class="sec"><h2>1년 사이 늘어난 동·줄어든 동</h2><p class="eyebrow">${ym(M[0])} → ${ym(M[L])} 주민등록 인구 차이 · 반곡동과 집현동은 26년 7월에 나뉘어 둘을 합쳐 비교</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 20px">${rk(RK.slice(0, 5), '많이 늘어난 곳')}${rk(RK.slice(-5).reverse(), '많이 줄어든 곳')}</div></div>
+  ${ageSec(P, adm)}
   <div class="sec"><h2>동별 인구·세대</h2><div class="tw"><table class="num"><thead><tr><th>행정동</th><th class="n">인구</th><th class="n">세대</th><th class="n">1년 변화</th><th class="n">세대당</th><th>13개월 흐름</th></tr></thead><tbody>${P.r.map(r => `<tr${r.n == adm ? ' style="background:var(--card)"' : ''}><td>${r.n == adm ? '<b>' + h(r.n) + '</b>' : h(r.n)}${P.map[r.n] && P.map[r.n] != r.n ? `<br><small style="color:var(--mut)">${h(P.map[r.n])}</small>` : ''}</td><td class="n">${nf(r.p[L])}</td><td class="n">${nf(r.h[L])}</td><td class="n">${r.ch ? '<small style="color:var(--mut)">26.7 분리</small>' : sg(g(r))}</td><td class="n">${(r.p[L] / r.h[L]).toFixed(2)}</td><td style="color:var(--mut)">${sp(r)}</td></tr>`).join('')}</tbody></table></div>
-  <p class="src">${h(P.src)} · ${ym(M[0])}~${ym(M[L])} 매월 말 기준 · ${h(P.got).replace(/-/g, '.')} 조회 · ${h(P.note)} · 흐름 선은 동마다 자기 최저~최고 폭으로 그림(동끼리 높이 비교 아님)</p></div></div>`;
+  <p class="src">${h(P.src)} · ${ym(M[0])}~${ym(M[L])} 매월 말 기준 · ${h(P.got).replace(/-/g, '.')} 조회 · ${h(P.note)} · 흐름 선은 동마다 자기 최저~최고 폭으로 그림(동끼리 높이 비교 아님) · 나이 구성은 같은 통계의 연령별 인구현황(${ym(M[L])} 말)</p></div></div>`;
 }
 // ───── 가게·상권 (소상공인시장진흥공단 상가정보, 화면을 열 때만 받음 — 약 2MB)
 let shd = null, shl = -1, shm = -1, shn = 60, shq = '', fdm = -1, shLoading = false;
@@ -988,7 +1008,7 @@ if (TOUCH) {
 navMark();
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('#thm,[data-ask],[data-mn],[data-mw],[data-mo2],[data-soon],[data-jump],[data-bf],[data-sk],[data-my],[data-save],[data-b],[data-k],[data-lv],[data-go],[data-kd],[data-md],[data-mk],[data-mo],[data-pd],[data-tk],[data-bd],[data-pg],[data-gog],[data-spk],[data-spf],[data-mapapp],[data-shd],[data-shl],[data-shm],[data-shn],[data-fdm],[data-evf],[data-lcd],[data-lcs],[data-gvt],[data-gvc],[data-gvn]'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('#thm,[data-ask],[data-mn],[data-mw],[data-mo2],[data-soon],[data-jump],[data-bf],[data-sk],[data-my],[data-save],[data-b],[data-k],[data-lv],[data-go],[data-kd],[data-md],[data-mk],[data-mo],[data-pd],[data-tk],[data-bd],[data-pg],[data-gog],[data-spk],[data-spf],[data-mapapp],[data-shd],[data-shl],[data-shm],[data-shn],[data-fdm],[data-evf],[data-lcd],[data-lcs],[data-gvt],[data-gvc],[data-gvn],[data-pga]'); if (!t) return; const d = t.dataset;
   if (t.id == 'thm') setTheme(document.documentElement.dataset.theme == 'dark' ? 'light' : 'dark');
   else if (d.ask) ask(d.ask);
   else if (d.mn || d.mw) { if (d.mn) mNight = !mNight; if (d.mw) mWkd = !mWkd; const y = scrollY; route(); scrollTo(0, y); }
@@ -1005,6 +1025,7 @@ document.addEventListener('click', e => {
   else if (d.go) location.hash = d.go;
   else if (d.md || d.mk || d.mo || d.pd) { if (d.md) md = d.md; if (d.mk) mk = d.mk; if (d.mo) mOpen = !mOpen; if (d.pd) pd = d.pd; const y = scrollY; route(); scrollTo(0, y); }
   else if (d.shd || d.shl || d.shm || d.shn || d.fdm) { if (d.shd) { shd = d.shd; shl = shm = fdm = -1; shq = ''; } if (d.shl) { shl = shl == +d.shl ? -1 : +d.shl; shm = -1; } if (d.shm) shm = +d.shm; if (d.fdm) fdm = +d.fdm; shn = d.shn ? shn + 100 : 60; const y = scrollY; route(); scrollTo(0, y); }
+  else if (d.pga) { pga = d.pga; const y = scrollY; route(); scrollTo(0, y); }
   else if (d.gvt || d.gvc) { if (d.gvt) { gvt = d.gvt; gvq = ''; } else gvc = d.gvc; gvn = 40; const y = scrollY; route(); scrollTo(0, y); }
   else if (d.gvn) { gvn += 60; const y = scrollY; route(); scrollTo(0, y); }
   else if (d.lcd || d.lcs) { if (d.lcd) { lcd = d.lcd; lcs = '전체'; lcq = ''; } else lcs = d.lcs; const y = scrollY; route(); scrollTo(0, y); }
