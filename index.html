@@ -675,16 +675,31 @@ function soon(k) {
 }
 
 const BI = {날씨: '날씨·미세먼지 (기상청·에어코리아 예보)', 급식: '아이 학교 급식 메뉴 (연동 예정)', '청약 마감': '청약 접수 마감·당첨 발표 (청약홈 자료)', 행사: '이번 주 공연·축제 (문화정보원·관광공사)'};
+// 오늘 한 줄: 그날 자료에서 규칙 순서대로 하나만 고른다(유진 의견 12/21). ① 청약 일정 오늘·내일 ② 영하 5도 이하·미세먼지 나쁨·비눈 60% 이상 ③ 오늘 열리는 행사 ④ 청약 일정 7일 안 ⑤ 실거래 최고가 경신 ⑥ 시세 한 줄
+function headline(now) {
+  const ev = nextEvent(), W = D.wx, td = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const G = W ? (W.g[W.dg[my]] || Object.values(W.g)[0] || []) : [], a = G.find(x => x.d == td), A = W?.aq?.[td], bad = A && /나쁨/.test((A.PM10 || '') + (A.PM25 || ''));
+  const t0 = evDay(now), EVT = (D.ev?.k || []).find(e => e.s <= t0 && e.e >= t0), x = D.today?.새실거래, md = d => d.slice(5).replace('-', '.').replace(/^0/, '');
+  if (ev && ev.dd <= 1) return [`${ev.dd ? '내일' : '오늘'} ${ev.n} ${ev.t}`, `청약홈 일정 · ${md(ev.d)}`, '#/청약'];
+  if (a && a.mn <= -5) return [`아침 최저 ${a.mn}°, 영하 추위`, `낮 최고 ${a.mx}° · 기상청 ${W.dg[my] ? my : '세종'} 예보`, ''];
+  if (bad) return [`미세먼지 ${A.PM10 || '–'} · 초미세 ${A.PM25 || '–'}`, '에어코리아 세종 예보', ''];
+  if (a && a.pop >= 60) return [`비·눈 올 확률 ${a.pop}%`, `${a.sky} · 기상청 예보`, ''];
+  if (EVT) return [`오늘 ${EVT.t}`, `${EVT.p} · 행사 정보`, '#/행사'];
+  if (ev && ev.dd <= 7) return [`청약 D-${ev.dd} · ${ev.n} ${ev.t}`, `청약홈 일정 · ${md(ev.d)}`, '#/청약'];
+  if (x) return [`${x.동네} ${x.단지} ${won(x.가격)}${x.최고가경신 ? ', 2020년 이후 최고가' : ''}`, `전용 ${x.전용}㎡ · ${md(x.계약일)} 계약 · 국토부 실거래`, BY[x.단지id] ? '#/단지/' + x.단지id : '#/부동산'];
+  return null;
+}
 function brief() {
   const B = store.get('brief', {t: '07:00', d: my, on: {날씨: true, 급식: false, '청약 마감': true, 행사: false}});
   const now = new Date(), t0 = evDay(now), wk = evDay(new Date(Date.now() + 7 * 864e5)), ev = nextEvent(), n = D.news;
   const EV = (D.ev?.k || []).filter(e => e.e >= t0 && e.s <= wk).slice(0, 4);
   const sec = (t, sub, body) => `<div class="sec"><h2 style="font-size:20px">${t}</h2>${sub ? `<p class="eyebrow">${sub}</p>` : ''}${body}</div>`;
   return `<div class="wrap page">${crumb([['전체', '#/전체'], ['아침 브리핑']])}${ph('c7', '아침 브리핑', `${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]}) 아침, ${h(my)} 기준으로 오늘 볼 것만 모았습니다.`)}
+  ${(HL => HL ? `<${HL[2] ? `a href="${h(HL[2])}"` : 'div'} style="display:block;background:var(--coral);color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:14px;text-decoration:none"><small style="font-weight:700;opacity:.85">오늘 한 줄</small><b style="display:block;font-size:clamp(21px,5.4vw,28px);line-height:1.3;margin:4px 0 6px">${h(HL[0])}</b><small style="opacity:.85">${h(HL[1])}</small></${HL[2] ? 'a' : 'div'}>` : '')(headline(now))}
   <div class="today" style="max-width:none;margin:0"><div class="tg">${wxTiles(now)}${todayLine()}
    <a class="ti ev" href="#/청약"><small>다가오는 청약 일정 · 청약홈 ${h(D.apply.asof).replace(/-/g, '.')} 조회</small>${ev ? `<b><span class="dday">${ev.dd ? 'D-' + ev.dd : 'D-DAY'}</span>${h(ev.t)}</b><small style="margin-top:2px">${h(ev.n)} · ${ev.d.slice(5).replace('-', '.')}</small>` : '<b>예정된 청약 일정이 없습니다</b>'}</a></div></div>
   ${sec('이번 주 행사', `오늘부터 7일 · ${D.ev ? h(D.ev.got).replace(/-/g, '.') + ' 조회' : '자료 없음'}`, `<div class="list" style="margin-top:12px">${EV.map(e => evRow(e, t0)).join('') || '<p style="color:var(--mut)">이번 주에 등록된 공연·축제가 없습니다.</p>'}</div><p style="margin-top:10px"><a class="btn ghost" href="#/행사">행사 모두 보기 →</a></p>`)}
-  ${n?.next?.length ? sec('다가오는 세종 일정', `${h(n.asof)} 정리 · 공고·회의록·보도자료 원문 확인`, `<div class="list" style="margin-top:12px">${n.next.slice(0, 3).map(x => `<div class="row"><span><b>${h(x[1])}</b></span><span class="r num"><b>${h(x[0])}</b></span></div>`).join('')}</div>`) : ''}
+  ${n?.next?.length ? `<details class="sec"><summary style="cursor:pointer;font-weight:800;font-size:18px">다가오는 세종 일정 ${Math.min(3, n.next.length)}건</summary><p class="eyebrow" style="margin-top:8px">${h(n.asof)} 정리 · 공고·회의록·보도자료 원문 확인</p><div class="list" style="margin-top:12px">${n.next.slice(0, 3).map(x => `<div class="row"><span><b>${h(x[1])}</b><small>${h(x[0])}</small></span></div>`).join('')}</div></details>` : ''}
   ${STANDALONE ? '' : `<div class="note" style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>아침마다 바로 열 수 있게 폰 홈 화면에 YSM을 놓아 두세요.</span><button class="btn" data-ins>홈 화면에 추가</button></div>`}
   <details class="sec"><summary style="cursor:pointer;font-weight:800;font-size:18px">아침 알림 받기 설정 <span class="soon">준비 중</span></summary>
   <div class="note" style="margin:12px 0 8px">알림 보내기는 아직 연결 전입니다. 지금은 고른 설정만 이 기기에 저장됩니다.</div>
