@@ -2,6 +2,8 @@
 <html lang="ko" data-theme="dark"><script>try{const t=JSON.parse(localStorage.getItem("ysm.theme"));if(t)document.documentElement.dataset.theme=t}catch(e){}</script><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>YSM · Your Sejong Map</title><meta name="claude:search" content="세종시 생활 정보 앱. 동네를 고르면 아파트 시세, 병원·약국, 유치원, 버스, 운동 시설, 청약 일정을 한 화면에서 봅니다. 다크 테마, 아래 탭, 색 카드 구성."><meta name="description" content="세종의 집값, 학교, 가게, 교통, 소식을 한곳에서">
 <meta name="theme-color" content="#101012" id="tc">
+<meta property="og:type" content="website"><meta property="og:site_name" content="YSM"><meta property="og:title" content="YSM · 세종 생활 지도"><meta property="og:description" content="세종의 집값·학교·병원·버스·행사를 한곳에서. 동네만 고르면 바로 나옵니다."><meta property="og:url" content="https://yoosunmo.github.io/ysm/"><meta property="og:image" content="https://yoosunmo.github.io/ysm/img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="YSM 세종">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;800&display=swap">
 <style>
@@ -87,6 +89,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 @media (max-width:900px){.week{grid-template-columns:1fr;padding:24px}}
 footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(--mut)}footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 /* 찾기 창 */
+.ins .skb{padding:22px 20px}.ins h2{font-size:21px;font-weight:800;margin-bottom:6px}.ins ol{margin:14px 0 4px 20px;display:grid;gap:10px;font-size:16px;line-height:1.45}.ins ol b{color:var(--coral)}.ins .im{display:flex;align-items:center;gap:12px}.ins .im img{width:52px;height:52px;border-radius:12px}
 .sk{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.35);display:none;align-items:flex-start;justify-content:center;padding:10vh 16px}.sk.open{display:flex}
 .skb{width:100%;max-width:640px;background:var(--bg);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.25);overflow:hidden;animation:pop .18s cubic-bezier(.23,1,.32,1)}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
@@ -126,11 +129,12 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(
 <button id="bk" type="button" aria-label="뒤로 가기" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><a class="logo" href="#/" aria-label="YSM 홈으로"><b>ysm<i></i></b><span>Your Sejong Map</span></a>
 <nav class="top" aria-label="주 메뉴" id="nav"></nav>
 <div class="tools"><button class="sbtn" data-sk aria-label="찾기 열기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><em style="font-style:normal">단지·학교·메뉴 찾기</em><kbd>Ctrl K</kbd></button>
-<button class="ibtn" id="thm" aria-label="라이트·다크 전환"></button><a class="ibtn hide-m" href="#/저장" aria-label="저장한 것"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg></a></div>
+<button class="ibtn" id="insb" data-ins aria-label="폰 홈 화면에 추가" title="폰 홈 화면에 추가" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M12 8v6 M9 11h6 M11 18h2"/></svg></button><button class="ibtn" id="thm" aria-label="라이트·다크 전환"></button><a class="ibtn hide-m" href="#/저장" aria-label="저장한 것"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg></a></div>
 </div></header>
 <main id="v"><div class="wrap page"><p>불러오는 중입니다.</p></div></main>
 <footer><div class="wrap"><span>모든 숫자에 출처와 기준일을 붙입니다 · <a href="#/출처" style="text-decoration:underline">자료 출처</a></span><span>본 앱은 공공데이터 기반 정보 제공 서비스이며 중개 행위를 하지 않습니다 · <a href="#/광고안내" style="text-decoration:underline">광고·추천 표시 원칙</a></span><span>운영: 유선모 · YSM · 문의·오류 제보·광고 문의 <a href="mailto:yoosunmo@gmail.com" style="text-decoration:underline">yoosunmo@gmail.com</a></span></div></footer>
 <div id="swi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><nav class="tab" aria-label="아래 메뉴" id="tab"></nav><div id="toast" role="status" aria-live="polite"></div>
+<div class="sk ins" id="ins" role="dialog" aria-modal="true" aria-label="홈 화면에 추가"><div class="skb" id="insb2"></div></div>
 <div class="sk" id="sk" role="dialog" aria-modal="true" aria-label="찾기"><div class="skb"><input id="skq" placeholder="아파트, 동, 학교, 메뉴 이름" autocomplete="off" aria-label="찾을 말"><div class="skr" id="skr"></div></div></div>
 <script>
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
@@ -250,7 +254,7 @@ function todayLine() {
 }
 function todayCard() {
   const ev = nextEvent(), now = new Date();
-  return `<div class="today enter e2"><div class="tt"><b>오늘의 세종</b><small>${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]}) · ${h(my)}</small></div><div class="tg">
+  return `<div class="today enter e2"><div class="tt"><a href="#/브리핑" style="color:inherit;text-decoration:none"><b>오늘의 세종 <span style="color:var(--coral)">›</span></b></a><small>${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]}) · ${h(my)}</small></div><div class="tg">
    ${wxTiles(now)}
    ${todayLine()}
    <a class="ti ev" href="#/청약"><small>다가오는 청약 일정 · 청약홈 ${h(D.apply.asof).replace(/-/g, '.')} 조회</small>${ev ? `<b><span class="dday">${ev.dd ? 'D-' + ev.dd : 'D-DAY'}</span>${h(ev.t)}</b><small style="margin-top:2px">${h(ev.n)} · ${ev.d.slice(5).replace('-', '.')}</small>` : '<b>예정된 청약 일정이 없습니다</b>'}</a></div></div>`;
@@ -293,7 +297,7 @@ function home() {
    ${AP ? `<p style="margin-top:14px;font-weight:700">다음 청약 일정 · ${h(AP[0].slice(5).replace('-', '/'))} ${h(AP[1])}</p><p style="opacity:.8;font-size:14px">${h(AP[2])}</p>` : ''}
    <p style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#/소식">소식 더 보기</a><a class="btn ghost" href="#/청약">청약 달력</a></p></div>
    <ul>${n.next.slice(0, 4).map(x => `<li><span class="d">${h(x[0])}</span><span>${h(x[1])}</span></li>`).join('')}</ul></div></section>
-  <section class="screen wrap"><h2 style="font-size:clamp(28px,3.4vw,42px);font-weight:800">세종 정보 목차</h2><p class="eyebrow">분야마다 색 하나</p>
+  <section class="screen wrap"><h2 style="font-size:clamp(28px,3.4vw,42px);font-weight:800">세종 정보 목차</h2><p class="eyebrow">분야마다 색 하나${insBtn(' · ')}</p>
    <div class="bento">${tile('부동산', 't-l', `${D.sise.cx.length}개 단지`, `${ymd(D.sise.asof)} 실거래 기준`)}${tile('소식', 't-w', `다음 일정 ${n.next.length}건`, `${n.asof} 정리`)}${tile('교통', '', `버스 ${D.bus?.r.length || 0}개 노선`, '정류장 · 오송역 · 터미널')}${tile('학교', '', `${Object.keys(D.school.sc).length}곳`, '단지 배정 기준')}${tile('운동', '', `${D.sport?.k.length || 0}곳`, '요금 · 예약')}${tile('가볼', '', `${D.go?.k.length || 0}곳`, '관광지 · 체험')}${tile('병원', '', `${D.med?.h.length || 0}곳`, '병원 · 약국')}${tile('아이', '', `유치원 ${D.kinder?.k.length || 0}곳`, '놀이터 · 유치원')}</div></section></div>
   <nav class="dots" aria-label="홈 쪽 이동"></nav>`;
 }
@@ -673,11 +677,41 @@ function soon(k) {
 const BI = {날씨: '날씨·미세먼지 (기상청·에어코리아 예보)', 급식: '아이 학교 급식 메뉴 (연동 예정)', '청약 마감': '청약 접수 마감·당첨 발표 (청약홈 자료)', 행사: '이번 주 공연·축제 (문화정보원·관광공사)'};
 function brief() {
   const B = store.get('brief', {t: '07:00', d: my, on: {날씨: true, 급식: false, '청약 마감': true, 행사: false}});
-  return `<div class="wrap page">${crumb([['전체', '#/전체'], ['아침 브리핑']])}${ph('c7', '아침 브리핑', '매일 아침 받을 시간과 동네, 받고 싶은 항목을 고릅니다.')}
-  <div class="note" style="margin-bottom:8px">알림 보내기는 아직 연결 전입니다. 지금은 고른 설정만 이 기기에 저장됩니다.</div>
+  const now = new Date(), t0 = evDay(now), wk = evDay(new Date(Date.now() + 7 * 864e5)), ev = nextEvent(), n = D.news;
+  const EV = (D.ev?.k || []).filter(e => e.e >= t0 && e.s <= wk).slice(0, 4);
+  const sec = (t, sub, body) => `<div class="sec"><h2 style="font-size:20px">${t}</h2>${sub ? `<p class="eyebrow">${sub}</p>` : ''}${body}</div>`;
+  return `<div class="wrap page">${crumb([['전체', '#/전체'], ['아침 브리핑']])}${ph('c7', '아침 브리핑', `${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]}) 아침, ${h(my)} 기준으로 오늘 볼 것만 모았습니다.`)}
+  <div class="today" style="max-width:none;margin:0"><div class="tg">${wxTiles(now)}${todayLine()}
+   <a class="ti ev" href="#/청약"><small>다가오는 청약 일정 · 청약홈 ${h(D.apply.asof).replace(/-/g, '.')} 조회</small>${ev ? `<b><span class="dday">${ev.dd ? 'D-' + ev.dd : 'D-DAY'}</span>${h(ev.t)}</b><small style="margin-top:2px">${h(ev.n)} · ${ev.d.slice(5).replace('-', '.')}</small>` : '<b>예정된 청약 일정이 없습니다</b>'}</a></div></div>
+  ${sec('이번 주 행사', `오늘부터 7일 · ${D.ev ? h(D.ev.got).replace(/-/g, '.') + ' 조회' : '자료 없음'}`, `<div class="list" style="margin-top:12px">${EV.map(e => evRow(e, t0)).join('') || '<p style="color:var(--mut)">이번 주에 등록된 공연·축제가 없습니다.</p>'}</div><p style="margin-top:10px"><a class="btn ghost" href="#/행사">행사 모두 보기 →</a></p>`)}
+  ${n?.next?.length ? sec('다가오는 세종 일정', `${h(n.asof)} 정리 · 공고·회의록·보도자료 원문 확인`, `<div class="list" style="margin-top:12px">${n.next.slice(0, 3).map(x => `<div class="row"><span><b>${h(x[1])}</b></span><span class="r num"><b>${h(x[0])}</b></span></div>`).join('')}</div>`) : ''}
+  ${STANDALONE ? '' : `<div class="note" style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>아침마다 바로 열 수 있게 폰 홈 화면에 YSM을 놓아 두세요.</span><button class="btn" data-ins>홈 화면에 추가</button></div>`}
+  <details class="sec"><summary style="cursor:pointer;font-weight:800;font-size:18px">아침 알림 받기 설정 <span class="soon">준비 중</span></summary>
+  <div class="note" style="margin:12px 0 8px">알림 보내기는 아직 연결 전입니다. 지금은 고른 설정만 이 기기에 저장됩니다.</div>
   <div class="tog"><span><b>알림 시간</b></span><input type="time" id="bt" value="${h(B.t)}" aria-label="알림 시간"></div>
   <div class="tog"><span><b>관심 동네</b></span><select id="bdg" aria-label="관심 동네">${DONGS().map(d => `<option ${d == B.d ? 'selected' : ''}>${h(d)}</option>`).join('')}</select></div>
-  ${Object.keys(BI).map(k => `<div class="tog"><span><b>${k}</b><small>${BI[k]}</small></span><button class="sw" role="switch" aria-checked="${!!B.on[k]}" data-bf="${h(k)}" aria-label="${h(k)}"></button></div>`).join('')}</div>`;
+  ${Object.keys(BI).map(k => `<div class="tog"><span><b>${k}</b><small>${BI[k]}</small></span><button class="sw" role="switch" aria-checked="${!!B.on[k]}" data-bf="${h(k)}" aria-label="${h(k)}"></button></div>`).join('')}</details></div>`;
+}
+// ───── 폰 홈 화면에 추가(설치). 안드로이드 크롬·삼성 인터넷은 바로 설치 창, 아이폰·카톡 안 브라우저는 따라 할 순서를 보여 줌
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1);
+const INAPP = /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\//i.test(UA), SAMSUNG = /SamsungBrowser/.test(UA), MOBILE = IOS || /Android/.test(UA);
+let BIP = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); BIP = e; });
+addEventListener('appinstalled', () => { BIP = null; toast('홈 화면에 YSM을 추가했어요'); });
+if ('serviceWorker' in navigator && location.protocol == 'https:' && window === top) navigator.serviceWorker.register('sw.js').catch(() => {});
+const insBtn = pre => STANDALONE ? '' : `${pre}<button data-ins style="background:none;border:0;padding:0;color:var(--coral);font:inherit;font-weight:700;cursor:pointer">폰 홈 화면에 추가 ›</button>`;
+async function install() {
+  if (BIP) { BIP.prompt(); const r = await BIP.userChoice.catch(() => ({})); BIP = null; if (r.outcome == 'accepted') toast('홈 화면에 YSM을 추가했어요'); return; }
+  const ADDR = 'yoosunmo.github.io/ysm';
+  const S = window !== top ? [`폰에서 인터넷 앱을 열고 주소창에 <b>${ADDR}</b> 를 넣어 들어가세요`, '거기서 이 버튼을 다시 누르면 순서가 나옵니다']
+    : INAPP ? [`오른쪽 위나 아래의 <b>⋮</b> 또는 <b>공유</b> 단추를 누르세요`, `<b>다른 브라우저로 열기</b>(아이폰은 <b>Safari로 열기</b>)를 고르세요`, '새로 열린 화면에서 이 버튼을 다시 누르세요']
+    : IOS ? ['화면 아래(또는 주소창 옆)의 <b>공유 단추</b>(네모에 위 화살표)를 누르세요', '목록을 올려 <b>홈 화면에 추가</b>를 누르세요', '오른쪽 위 <b>추가</b>를 누르면 끝']
+    : SAMSUNG ? ['화면 아래 <b>≡ 메뉴</b>를 누르세요', '<b>현재 페이지 추가</b> → <b>홈 화면</b>을 고르세요', '<b>추가</b>를 누르면 끝']
+    : MOBILE ? ['오른쪽 위 <b>⋮ 메뉴</b>를 누르세요', '<b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 누르세요', '<b>설치</b> 또는 <b>추가</b>를 누르면 끝']
+    : ['주소창 오른쪽의 <b>설치 단추</b>(모니터에 아래 화살표)를 누르세요', '없으면 <b>⋮ 메뉴</b> → <b>전송, 저장, 공유</b> → <b>페이지를 앱으로 설치</b>', `폰에서는 <b>${ADDR}</b> 로 들어가 같은 버튼을 누르세요`];
+  $('#insb2').innerHTML = `<div class="im"><img src="img/icon-192.png" alt=""><div><h2>홈 화면에 YSM 놓기</h2><small style="color:var(--mut)">앱처럼 아이콘을 눌러 바로 엽니다 · 설치 파일 없음, 무료</small></div></div><ol>${S.map(x => `<li>${x}</li>`).join('')}</ol><p style="margin-top:16px;text-align:right"><button class="btn" data-insx>알겠어요</button></p>`;
+  $('#ins').classList.add('open');
 }
 function adinfo() {
   return `<div class="wrap page">${crumb([['전체', '#/전체'], ['광고·추천 표시 원칙']])}<h1 style="font-size:clamp(28px,4vw,40px);font-weight:800">광고·추천 표시 원칙</h1>
@@ -769,8 +803,8 @@ function transit() {
 
 // ───── 기타
 function all() {
-  const G = [['부동산', [['부동산', '동별 시세·단지'], ['청약', '청약·분양 달력']]], ['동네', [['지도', '세종 지도·내 장소'], ['아이', '유치원'], ['학교', '배정 학교'], ['병원', '병원·약국'], ['공원', '공원·산책길'], ['가볼', '가볼 곳'], ['운동', '운동 시설'], ['인구', '동별 인구'], ['센터', '복합커뮤니티센터']]], ['교통', [['교통', '정류장·시간표']]], ['가게', [['가게', '업종별 가게']]], ['소식·행사', [['소식', '이번 주 세종'], ['시청', '고시·공고'], ['행사', '축제·공연']]], ['기타', [['저장', '저장한 단지'], ['출처', '자료 출처·기준일'], ['맛집', '동네 가게'], ['브리핑', '아침 브리핑 설정'], ['광고안내', '광고·추천 표시 원칙']]]];
-  return `<div class="wrap page">${crumb([['전체']])}<h1 style="font-size:clamp(30px,4vw,44px);font-weight:800;margin-bottom:24px">전체 메뉴</h1><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px">${G.map(([g, L]) => `<div><p class="eyebrow" style="margin-bottom:8px">${g}</p><div class="list">${L.map(([k, s]) => `<a class="row" href="#/${k}"><span><b>${({센터: '복합커뮤니티센터', 아이: '아이 키우기', 병원: '병원·약국', 공원: '공원·산책길', 청약: '청약·분양 달력'})[k] || k}</b><small>${s}</small></span><span>→</span></a>`).join('')}</div></div>`).join('')}</div><div class="sec" style="margin-top:36px"><h2 style="font-size:20px;font-weight:800">지도 앱</h2><p class="eyebrow" style="margin:4px 0 12px">장소의 '지도 ↗'를 누르면 이 앱으로 열립니다 · 이 기기에 기억</p><div class="chips">${[['naver', '네이버 지도'], ['kakao', '카카오맵']].map(([v, n]) => `<button class="chip${mapApp() == v ? ' on' : ''}" data-mapapp="${v}" aria-pressed="${mapApp() == v}">${n}</button>`).join('')}</div></div></div>`;
+  const G = [['부동산', [['부동산', '동별 시세·단지'], ['청약', '청약·분양 달력']]], ['동네', [['지도', '세종 지도·내 장소'], ['아이', '유치원'], ['학교', '배정 학교'], ['병원', '병원·약국'], ['공원', '공원·산책길'], ['가볼', '가볼 곳'], ['운동', '운동 시설'], ['인구', '동별 인구'], ['센터', '복합커뮤니티센터']]], ['교통', [['교통', '정류장·시간표']]], ['가게', [['가게', '업종별 가게']]], ['소식·행사', [['소식', '이번 주 세종'], ['시청', '고시·공고'], ['행사', '축제·공연']]], ['기타', [['저장', '저장한 단지'], ['출처', '자료 출처·기준일'], ['맛집', '동네 가게'], ['브리핑', '오늘 아침 한 화면'], ['광고안내', '광고·추천 표시 원칙']]]];
+  return `<div class="wrap page">${crumb([['전체']])}<h1 style="font-size:clamp(30px,4vw,44px);font-weight:800;margin-bottom:24px">전체 메뉴</h1>${STANDALONE ? '' : '<button class="btn" data-ins style="margin:-8px 0 24px">폰 홈 화면에 추가 · 앱처럼 바로 열기</button>'}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px">${G.map(([g, L]) => `<div><p class="eyebrow" style="margin-bottom:8px">${g}</p><div class="list">${L.map(([k, s]) => `<a class="row" href="#/${k}"><span><b>${({센터: '복합커뮤니티센터', 아이: '아이 키우기', 병원: '병원·약국', 공원: '공원·산책길', 청약: '청약·분양 달력'})[k] || k}</b><small>${s}</small></span><span>→</span></a>`).join('')}</div></div>`).join('')}</div><div class="sec" style="margin-top:36px"><h2 style="font-size:20px;font-weight:800">지도 앱</h2><p class="eyebrow" style="margin:4px 0 12px">장소의 '지도 ↗'를 누르면 이 앱으로 열립니다 · 이 기기에 기억</p><div class="chips">${[['naver', '네이버 지도'], ['kakao', '카카오맵']].map(([v, n]) => `<button class="chip${mapApp() == v ? ' on' : ''}" data-mapapp="${v}" aria-pressed="${mapApp() == v}">${n}</button>`).join('')}</div></div></div>`;
 }
 function savedPage() {
   const L = saved.map(id => BY[id]).filter(Boolean);
@@ -942,7 +976,8 @@ function skRun() {
 $('#skq').oninput = skRun;
 $('#skq').onkeydown = e => { if (e.key == 'Enter') { const a = $('#skr a.f'); if (a) { location.hash = a.getAttribute('href'); skClose(); } } };
 $('#sk').onclick = e => { if (e.target.id == 'sk' || e.target.closest('#skr a')) skClose(); };
-addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() == 'k') { e.preventDefault(); skOpen(); } else if (e.key == 'Escape') skClose(); else if (e.key == '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); skOpen(); } });
+$('#ins').onclick = e => { if (e.target.id == 'ins') $('#ins').classList.remove('open'); }; if (!STANDALONE) $('#insb').hidden = false;
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() == 'k') { e.preventDefault(); skOpen(); } else if (e.key == 'Escape') { skClose(); $('#ins').classList.remove('open'); } else if (e.key == '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); skOpen(); } });
 
 // ───── 길 찾기
 function route() {
@@ -1019,7 +1054,8 @@ if (TOUCH) {
 navMark();
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('#thm,[data-ask],[data-mn],[data-mw],[data-mo2],[data-soon],[data-jump],[data-bf],[data-sk],[data-my],[data-save],[data-b],[data-k],[data-lv],[data-go],[data-kd],[data-md],[data-mk],[data-mo],[data-pd],[data-tk],[data-bd],[data-pg],[data-gog],[data-spk],[data-spf],[data-mapapp],[data-shd],[data-shl],[data-shm],[data-shn],[data-fdm],[data-evf],[data-lcd],[data-lcs],[data-gvt],[data-gvc],[data-gvn],[data-pga]'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('#thm,[data-ask],[data-mn],[data-mw],[data-mo2],[data-soon],[data-jump],[data-bf],[data-sk],[data-my],[data-save],[data-b],[data-k],[data-lv],[data-go],[data-kd],[data-md],[data-mk],[data-mo],[data-pd],[data-tk],[data-bd],[data-pg],[data-gog],[data-spk],[data-spf],[data-mapapp],[data-shd],[data-shl],[data-shm],[data-shn],[data-fdm],[data-evf],[data-lcd],[data-lcs],[data-gvt],[data-gvc],[data-gvn],[data-pga],[data-ins],[data-insx]'); if (!t) return; const d = t.dataset;
+  if (d.ins != null) { install(); return; } if (d.insx != null) { $('#ins').classList.remove('open'); return; }
   if (t.id == 'thm') setTheme(document.documentElement.dataset.theme == 'dark' ? 'light' : 'dark');
   else if (d.ask) ask(d.ask);
   else if (d.mn || d.mw) { if (d.mn) mNight = !mNight; if (d.mw) mWkd = !mWkd; const y = scrollY; route(); scrollTo(0, y); }
