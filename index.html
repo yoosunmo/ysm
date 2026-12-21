@@ -768,10 +768,15 @@ function eatBadges() {
   const put = (n, d, k, v) => { const a = nmK(n); if (d) (m[a + '|' + d] ||= {})[k] = v; else if (cnt[a] == 1) (m[a + '|*'] ||= {})[k] = v; };
   (E.tour || []).forEach(t => put(t[0], t[1], 'tour', t));
   (E.good || []).forEach(g => put(g[0], g[1], 'good', g));
-  Object.values(E.pop || {}).flat().forEach(p => put(p[0], p[1], 'pop', p));
+  // 네이버 리뷰 조사는 가게 이름이 공공 자료와 달라서(지점명 등) 도로명 주소 + 이름 한 토막으로 맞춤
+  const rk = t => { const m = /(\S+(?:로|길)\S*)\s(\d+(?:-\d+)?)/.exec(t || ''); return m ? m[1] + ' ' + m[2] : ''; };
+  eatBadges.pop = {}; Object.values(E.pop || {}).flat().forEach(p => { const k = rk(p[2]); if (k) (eatBadges.pop[k] ||= []).push(p); });
+  eatBadges.rk = rk;
   return eatBadges.m = m;
 }
-const eatOf = x => { const m = eatBadges(), a = nmK(x[0]); return m[a + '|' + x[4]] || m[a + '|*']; };
+const eatOf = x => { const m = eatBadges(), a = nmK(x[0]), b = m[a + '|' + x[4]] || m[a + '|*'];
+  const pp = (eatBadges.pop[eatBadges.rk(x[5])] || []).find(p => p[0].split(/\s+/).some(t => t.length >= 2 && !/세종|본점|점$|^카페$|^(나성|도담|어진|보람|대평|소담|아름|고운|다정|새롬|한솔|종촌|반곡|산울|해밀|집현|합강|가람|누리)$/.test(t) && a.includes(nmK(t))));
+  return pp ? {...(b || {}), pop: pp} : b; };
 const eatBd = x => { const b = eatOf(x); if (!b) return ''; return [b.pop ? '<span class="bd" style="background:var(--c1);color:var(--on)">네이버 리뷰 많음</span>' : '', b.tour ? '<span class="bd">관광공사 소개</span>' : '', b.good ? `<span class="bd">착한가격${b.good[4] ? ' · ' + h(b.good[4]) + ' ' + (+b.good[5]).toLocaleString() + '원' : ''}</span>` : ''].join(''); };
 const eatRow = x => `<div class="row"><span><b>${h(x[0])}</b>${eatBd(x)}<small>${h(x[3])}${x[6] ? ' · ' + h(x[6]) : ''}${x[7] ? ' ' + h(x[7]) + '층' : ''}<br>${h(x[5])}</small></span><a class="r" href="${mapUrl(x[0], x[8], x[9])}" target="_blank" rel="noopener" style="text-decoration:underline;flex:none">지도</a></div>`;
 const popRow = (p, i) => `<a class="row" href="${h('https://map.naver.com/p/search/' + encodeURIComponent('세종 ' + p[0]))}" target="_blank" rel="noopener"><span><b>${i + 1}. ${h(p[0])}</b><small>${h(p[1] || '')}${p[2] ? ' · ' + h(p[2]) : ''}</small></span><span class="r num"><b>${p[3] ? '방문자 리뷰 ' + (+p[3]).toLocaleString() : ''}</b><small>${p[4] ? '블로그 리뷰 ' + (+p[4]).toLocaleString() : ''}${p[5] ? ' · 별점 ' + h(p[5]) : ''}</small></span></a>`;
@@ -795,7 +800,7 @@ function food() {
   <p class="eyebrow" style="margin-bottom:8px">${Object.keys(FCAT).filter(c => cn[c]).map(c => `${h(c)} ${cn[c]}`).join(' · ')}</p>
   <input id="shq" type="search" value="${h(shq)}" placeholder="가게 이름·메뉴 종류 찾기 (예: 국밥, 피자)" aria-label="음식점 찾기" style="width:100%;min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;margin-bottom:12px">
   <p class="eyebrow">${C.length.toLocaleString()}곳 · 표시 붙은 가게 먼저, 그다음 이름순</p><div class="list" id="shl">${C.slice(0, shn).map(eatRow).join('') || '<p style="color:var(--mut)">맞는 가게가 없습니다.</p>'}</div>${shMore(C.length)}</div>
-  <p class="src">표시: 네이버 리뷰 많음 = 네이버 지도 방문자 리뷰 수 상위(${h(E.popAsof || '조사 중')} 확인) · 관광공사 소개 = ${h(E.src?.tour || '')} · 착한가격 = ${h(E.src?.good || '')}</p>
+  <p class="src">표시: 네이버 리뷰 많음 = ${h(E.src?.pop || '조사 중')} · 관광공사 소개 = ${h(E.src?.tour || '')} · 착한가격 = ${h(E.src?.good || '')}</p>
   ${shSrc(S)}
   </div>`;
 }
