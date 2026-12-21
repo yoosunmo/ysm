@@ -61,6 +61,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 .snap .bento .tile{grid-column:auto!important;grid-row:auto!important;padding:12px 14px;flex-direction:row;align-items:center}.snap .bento .tile small,.snap .bento .tile>div:first-of-type{display:none}.snap .bento .tile h3{font-size:16px}.snap .bento .tile .v{font-size:13px;opacity:.8}.snap .life a{padding:12px 14px}.snap .life b{font-size:26px}.snap .gcard img{aspect-ratio:1/1}}
 .dots{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;gap:10px}.dots button{width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--ink) 22%,transparent);padding:0;min-height:0;transition:height .25s}.dots button.on{background:var(--coral);height:26px;border-radius:6px}
 @media (max-width:900px){.dots{right:6px;gap:8px}.dots button{width:7px;height:7px}.dots button.on{height:20px}}
+.dpg{gap:14px;padding-bottom:0}.dpg>.dpc{flex:0 0 100%;min-width:0}.dpgn{display:flex;align-items:center;gap:6px;flex:none}.dpgn button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}.dpgn span{min-width:48px;text-align:center;font-size:15px;font-weight:700}
 .hs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}.hs>*{flex:none;scroll-snap-align:start}
 .life .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.life{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}.life a{border-radius:20px;padding:18px;color:var(--on);display:flex;flex-direction:column;justify-content:space-between;min-height:128px;transition:transform .2s}.life a:hover{transform:translateY(-3px)}.life b{font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1}.life small{font-size:13px;opacity:.75}
 @media (max-width:900px){.life{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.life a{min-height:0;padding:14px 16px;gap:6px}.life b{font-size:28px}}
@@ -297,11 +298,13 @@ function home() {
    <div class="chips quick enter e3" style="justify-content:flex-start;width:100%;max-width:560px">${[`${my}에서 밤에 여는 약국`, '오송역에서 서울 가는 열차', `${my} 84㎡ 시세`].map(q => `<button class="chip" data-ask="${h(q)}">${h(q)}</button>`).join('')}</div>
    ${picked ? `<p class="hint" style="color:var(--mut);font-weight:600">내 동네 · ${h(my)} <small>(바꾸려면 누르세요)</small></p>` : `<p class="hint">내 동네 고르기 <small style="font-weight:500;color:var(--mut)">· 시세·생활 시설·오늘 카드가 바뀌고 기억해요</small></p>`}
    <div class="dchips">${DONGS().map(d => `<button class="chip ${picked && d == my ? 'on' : ''}" data-my="${h(d)}">${h(d)}</button>`).join('')}</div></section>
-  <section class="screen wrap"><p class="eyebrow">첫 화면에서 고른 동네 기준</p><h2 style="font-size:clamp(28px,3.4vw,42px);font-weight:800">우리 동네 시세 · ${h(my)}</h2>
-   <div class="mine" style="margin-top:14px"><div class="big" style="background:var(--c1);color:var(--on)"><small>84㎡대 매매 · 최근 ${x?.[2] ? P[x[2][2]] : ''} 중간값</small><b class="num">${x?.[2] ? won(x[2][0]) : '거래 없음'}</b><small>${x?.[2] ? `${x[2][1]}건 거래` : ''}</small></div>
-   <div class="big" style="background:var(--c4);color:var(--on)"><small>84㎡대 전세 · 최근 ${x?.[3] ? P[x[3][2]] : ''} 중간값</small><b class="num">${x?.[3] ? won(x[3][0]) : '거래 없음'}</b><small>${x?.[3] ? `${x[3][1]}건 거래` : ''}</small></div></div>
-   ${recMy.length ? `<div class="list" style="margin-top:12px">${recMy.map(r => { const c = BY[r[0]]; return `<a class="row" href="#/단지/${h(c.id)}"><span><b>${h(c.n)}</b><small>새로 신고 · 전용 ${r[1]}㎡ · ${r[4] ?? '–'}층</small></span><span class="r num"><b>${won(r[3])}</b><small>${day(r[2])} 계약</small></span></a>`; }).join('')}</div>` : ''}
-   <p class="src" style="margin-top:10px">${srcSise()}</p><p style="margin-top:10px"><a class="btn ghost" href="#/동/${h(my)}">${h(my)} 아파트 모두 보기 →</a></p></section>
+  <section class="screen wrap"><p class="eyebrow">옆으로 넘기면 세종 다른 동 · 처음엔 내 동네</p><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="font-size:clamp(28px,3.4vw,42px);font-weight:800">동네별 시세</h2><div class="dpgn"><button data-dpg="-1" aria-label="앞 동">‹</button><span id="dpgc" class="num"></span><button data-dpg="1" aria-label="다음 동">›</button></div></div>
+   <div class="hs dpg" id="dpg">${DONGS().map(d => { const z = dg[d], R = (D.sise.rec || []).filter(r => BY[r[0]]?.d == d).slice(0, 2); return `<div class="dpc" data-d="${h(d)}"><p style="font-size:20px;font-weight:800">${h(d)}${d == my ? ' <span class="bd" style="vertical-align:middle">내 동네</span>' : ''}</p>
+    <div class="mine" style="margin-top:10px"><div class="big" style="background:var(--c1);color:var(--on)"><small>84㎡대 매매 · 최근 ${z?.[2] ? P[z[2][2]] : ''} 중간값</small><b class="num">${z?.[2] ? won(z[2][0]) : '거래 없음'}</b><small>${z?.[2] ? `${z[2][1]}건 거래` : ''}</small></div>
+    <div class="big" style="background:var(--c4);color:var(--on)"><small>84㎡대 전세 · 최근 ${z?.[3] ? P[z[3][2]] : ''} 중간값</small><b class="num">${z?.[3] ? won(z[3][0]) : '거래 없음'}</b><small>${z?.[3] ? `${z[3][1]}건 거래` : ''}</small></div></div>
+    ${R.length ? `<div class="list" style="margin-top:10px">${R.map(r => { const c = BY[r[0]]; return `<a class="row" href="#/단지/${h(c.id)}"><span><b>${h(c.n)}</b><small>새로 신고 · 전용 ${r[1]}㎡ · ${r[4] ?? '–'}층</small></span><span class="r num"><b>${won(r[3])}</b><small>${day(r[2])} 계약</small></span></a>`; }).join('')}</div>` : ''}
+    <p style="margin-top:10px"><a class="btn ghost" href="#/동/${h(d)}">${h(d)} 아파트 모두 보기 →</a></p></div>`; }).join('')}</div>
+   <p class="src" style="margin-top:8px">${srcSise()}</p></section>
   <section class="screen wrap"><p class="eyebrow">숫자를 누르면 목록이 나옵니다</p><h2 style="font-size:clamp(28px,3.4vw,42px);font-weight:800">${h(my)} 생활 한눈에</h2>
    <div class="life">${LF.map(([t, v, k, c]) => `<a href="#/${k}" style="background:var(--${c})"><small>${t}${v?.L ? ' · 가장 가까운 곳' : ''}</small>${v?.L ? `<b class="num">${dist(v.L[0][1])}</b><small class="nm">${h(v.L[0][0].n)} · 1km 안 ${v.n1}곳</small>` : v ? `<b class="num">${v}</b>` : '<b style="font-size:15px;line-height:1.35">이 동네 안에는 없어요</b><small>가까운 곳 보기 →</small>'}</a>`).join('')}</div>
    <p class="src" style="margin-top:12px">배정 학교는 ${h(my)} 아파트가 배정된 학교 수 · 유치원·병원·약국·공원·운동 시설은 ${h(my)} 중심에서 가장 가까운 곳까지 직선거리(공원 자료는 70곳뿐이라 더 가까운 공원이 빠졌을 수 있음) · 놀이터·정류장은 ${h(my)} 주소 기준 · 각 화면의 출처·기준일 따름</p></section>
@@ -863,7 +866,7 @@ function mapPage() {
   const M = D.map; if (!M) return notfound();
   const ML = places.slice().sort((a, b) => (b.t || 0) - (a.t || 0));
   return `<div class="wrap page">${crumb([['동네', '#/동네'], ['세종 지도']])}
-  <h1 style="font-size:clamp(28px,4vw,40px);font-weight:800">세종 지도</h1><p class="eyebrow" style="margin:6px 0 14px">동을 누르면 크게 · 두 손가락으로 벌려 확대(컴퓨터는 Ctrl+휠) · 점을 누르면 정보</p>
+  <h1 style="font-size:clamp(28px,4vw,40px);font-weight:800">세종 지도</h1><p class="eyebrow" style="margin:6px 0 14px">동을 누르면 크게 · 두 손가락으로 벌려 확대(컴퓨터는 마우스 휠) · 점을 누르면 정보</p>
   <div class="chips" style="margin-bottom:12px">${MLAY.map(([k, n, c]) => `<button class="chip${mlay.includes(k) ? ' on' : ''}" data-ml="${k}" aria-pressed="${mlay.includes(k)}"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:6px"></i>${n}</button>`).join('')}</div>
   <div class="mapbox${madd ? ' adding' : ''}"><svg id="msvg" viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="세종시 행정동 지도"><g id="mdg">${M.d.map((d, i) => `<path class="dg" d="${d.p}" style="fill:var(--c${i % 8 + 1})" data-dg="${i}"/>`).join('')}</g><g id="mpt"></g><g id="mlb" aria-hidden="true" style="pointer-events:none"></g></svg>
    <div class="mctl"><button data-mz="in" aria-label="확대">+</button><button data-mz="out" aria-label="축소">−</button><button data-mz="all" aria-label="세종 전체 보기" style="font-size:12px">전체</button></div>
@@ -900,7 +903,8 @@ function mapInit() {
   const fit = b => { const ar = svg.clientWidth / svg.clientHeight || 1; let {x, y, w, h: hh} = b; if (w / hh < ar) { const nw = hh * ar; x -= (nw - w) / 2; w = nw; } else { const nh = w / ar; y -= (nh - hh) / 2; hh = nh; } return {x, y, w, h: hh}; };
   const set = b => { vb = b; mz = b; svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.w} ${b.h}`); draw(); };
   const anim = to => { const fr = {...vb}, t0 = performance.now(); const st = t => { const k = Math.min(1, (t - t0) / 320), e = 1 - Math.pow(1 - k, 3); set({x: fr.x + (to.x - fr.x) * e, y: fr.y + (to.y - fr.y) * e, w: fr.w + (to.w - fr.w) * e, h: fr.h + (to.h - fr.h) * e}); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); };
-  const zoomAt = (f, cx, cy) => { const w = Math.min(M.W * 1.6, Math.max(18, vb.w * f)), k = w / vb.w; return {x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w, h: vb.h * k}; };
+  const maxW = () => Math.max(M.W * 1.6, fit({x: 0, y: 0, w: M.W, h: M.H}).w * 1.15);  // 넓은 화면에서도 휠로 세종 전체까지 줄일 수 있게(12/21)
+  const zoomAt = (f, cx, cy) => { const w = Math.min(maxW(), Math.max(18, vb.w * f)), k = w / vb.w; return {x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w, h: vb.h * k}; };
   function draw() {
     const s = vb.w / (svg.clientWidth || 1), r = (vb.w > 600 ? 3.8 : 5.5) * s, sw = 1.6 * s;
     $('#mdg').style.strokeWidth = 1.2 * s;
@@ -927,7 +931,7 @@ function mapInit() {
   svg.onpointerdown = e => { try { svg.setPointerCapture(e.pointerId); } catch (_) {} P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size == 1) { moved = false; start = {cx: e.clientX, cy: e.clientY, vb: {...vb}, t: e.target, k: svg.getScreenCTM()?.a || 1}; } else if (P.size == 2) { const [a, b] = [...P.values()]; pinch = {d: Math.hypot(a[0] - b[0], a[1] - b[1]), vb: {...vb}, m: toSvg((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)}; moved = true; } };
   svg.onpointermove = e => {
     if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]);
-    if (P.size >= 2 && pinch) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); const w = Math.min(M.W * 1.6, Math.max(18, pinch.vb.w * pinch.d / (d || 1))), k = w / pinch.vb.w; set({x: pinch.m[0] - (pinch.m[0] - pinch.vb.x) * k, y: pinch.m[1] - (pinch.m[1] - pinch.vb.y) * k, w, h: pinch.vb.h * k}); return; }
+    if (P.size >= 2 && pinch) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); const w = Math.min(maxW(), Math.max(18, pinch.vb.w * pinch.d / (d || 1))), k = w / pinch.vb.w; set({x: pinch.m[0] - (pinch.m[0] - pinch.vb.x) * k, y: pinch.m[1] - (pinch.m[1] - pinch.vb.y) * k, w, h: pinch.vb.h * k}); return; }
     if (!start) return; const dx = e.clientX - start.cx, dy = e.clientY - start.cy; if (Math.hypot(dx, dy) > 6) moved = true;
     if (moved) set({...start.vb, x: start.vb.x - dx / start.k, y: start.vb.y - dy / start.k});
   };
@@ -939,7 +943,7 @@ function mapInit() {
     if (t.dataset.pt) { const [k, i] = t.dataset.pt.split('|'), x = k == 'mine' ? places.find(p => p.id == i) : MPTS(k)[+i]; if (x) { msel = {k, i: k == 'mine' ? i : +i, x}; mform = null; $('#mcard').innerHTML = mCard(); draw(); $('#mcard').scrollIntoView({block: 'nearest', behavior: 'smooth'}); } return; }
     if (t.dataset.dg != null) { const d = M.d[+t.dataset.dg], b = d.b, pad = Math.max(b[2], b[3]) * 0.12; const to = fit({x: b[0] - pad, y: b[1] - pad, w: b[2] + pad * 2, h: b[3] + pad * 2}); anim(to.w < vb.w * 0.9 ? to : zoomAt(0.5, sx, sy)); }
   };
-  svg.onwheel = e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const [cx, cy] = toSvg(e.clientX, e.clientY); set(zoomAt(e.deltaY > 0 ? 1.15 : 0.87, cx, cy)); };
+  svg.onwheel = e => { e.preventDefault(); const [cx, cy] = toSvg(e.clientX, e.clientY); set(zoomAt(e.deltaY > 0 ? 1.15 : 0.87, cx, cy)); };
   const rerender = () => { const y = scrollY; $('#v').innerHTML = mapPage(); mapInit(); scrollTo(0, y); };
   svg.__rerender = rerender;
   set(mz ? vb : fit(vb));
@@ -1032,8 +1036,14 @@ function route() {
   const shqI = $('#shq'); if (shqI) shqI.oninput = () => { shq = shqI.value; shn = 60; const y = scrollY, pos = shqI.selectionStart; route(); scrollTo(0, y); const n2 = $('#shq'); n2.focus(); n2.setSelectionRange(pos, pos); };
   const bq = $('#bq'); if (bq) bq.oninput = () => { $('#bhit').innerHTML = busList(bq.value, $('[data-bd].on')?.dataset.bd); };
   if (k == '교통' && window.TR) $('#tr').innerHTML = window.TR();
-  if (k == '') homeDots();
+  if (k == '') { homeDots(); dongPager(); }
   if (k == '지도') mapInit();
+}
+function dongPager() {
+  const g = $('#dpg'); if (!g) return; const C = [...g.children], step = () => C[0].offsetWidth + 14;
+  const cnt = () => { const i = Math.round(g.scrollLeft / step()); $('#dpgc').textContent = `${i + 1}/${C.length}`; };
+  const i0 = Math.max(0, C.findIndex(c => c.dataset.d == my)); g.scrollLeft = i0 * step(); cnt();
+  g.onscroll = () => { clearTimeout(g.t); g.t = setTimeout(cnt, 60); };
 }
 function homeDots() {
   const S = [...document.querySelectorAll('.snap>section')], dn = $('.dots'); if (!dn) return;
@@ -1091,7 +1101,8 @@ if (TOUCH) {
 navMark();
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('#thm,[data-ask],[data-mn],[data-mw],[data-mo2],[data-soon],[data-jump],[data-bf],[data-sk],[data-my],[data-save],[data-b],[data-k],[data-lv],[data-go],[data-kd],[data-md],[data-mk],[data-mo],[data-pd],[data-tk],[data-bd],[data-pg],[data-gog],[data-spk],[data-spf],[data-mapapp],[data-shd],[data-shl],[data-shm],[data-shn],[data-fdm],[data-evf],[data-lcd],[data-lcs],[data-gvt],[data-gvc],[data-gvn],[data-pga],[data-ins],[data-insx],[data-alert]'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('#thm,[data-ask],[data-mn],[data-mw],[data-mo2],[data-soon],[data-jump],[data-bf],[data-sk],[data-my],[data-save],[data-b],[data-k],[data-lv],[data-go],[data-kd],[data-md],[data-mk],[data-mo],[data-pd],[data-tk],[data-bd],[data-pg],[data-gog],[data-spk],[data-spf],[data-mapapp],[data-shd],[data-shl],[data-shm],[data-shn],[data-fdm],[data-evf],[data-lcd],[data-lcs],[data-gvt],[data-gvc],[data-gvn],[data-pga],[data-ins],[data-insx],[data-alert],[data-dpg]'); if (!t) return; const d = t.dataset;
+  if (d.dpg) { const g = $('#dpg'); if (g) g.scrollBy({left: +d.dpg * (g.children[0].offsetWidth + 14), behavior: 'smooth'}); return; }
   if (d.alert) { const on = !isSaved(d.alert); saved = on ? [d.alert, ...saved] : saved.filter(x => x != d.alert); store.set('saved', saved); if (on) markSeen(d.alert); toast(on ? '저장했어요. 새 실거래가 올라오면 아래 저장 탭에 숫자로 알려 드려요' : '알림을 껐어요(저장에서도 빠짐)'); const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.ins != null) { install(); return; } if (d.insx != null) { $('#ins').classList.remove('open'); return; }
   if (t.id == 'thm') setTheme(document.documentElement.dataset.theme == 'dark' ? 'light' : 'dark');
