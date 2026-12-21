@@ -102,6 +102,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(
 .today{border-radius:22px;padding:16px 18px;background:var(--bg2);border:1px solid var(--line);width:100%;max-width:560px;text-align:left;margin:18px 0 14px;display:grid;gap:10px}
 .today .tt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.today .tt b{font-size:17px;font-weight:800}.today .tt small{color:var(--mut);font-size:13px}
 .today .tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.today .ti{display:block;background:var(--card);border-radius:14px;padding:11px 14px;font-size:14px}.today .ti small{display:block;color:var(--mut);font-size:12px}.today .ti b{font-size:15px}.today .ev{grid-column:span 2}
+.tday{display:block;text-decoration:none;color:var(--ink);gap:0}.tday .tt{margin-bottom:4px}.tday .tt b{font-size:18px}.tday .tt span{font-size:16px;font-weight:700;color:var(--coral)}.tday .tl{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.tday .tl span{flex:0 0 72px;font-size:16px;font-weight:600;color:var(--ink);opacity:.85}.tday .tl b{font-size:20px;font-weight:800;line-height:1.3;min-width:0;overflow-wrap:anywhere}
 .dday{display:inline-block;font:800 12px Outfit,sans-serif;color:#fff;background:var(--coral);border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
 .dchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;width:100%;max-width:560px;padding:2px 0 6px;text-align:left}.dchips::-webkit-scrollbar{display:none}.dchips .chip{flex:none}
 .hint{font-size:14px;color:var(--coral);font-weight:700;margin:18px 0 8px;width:100%;max-width:560px;text-align:left}
@@ -120,7 +121,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(
 .fac{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.fac a{display:block;border-radius:14px;padding:13px 15px;background:var(--bg2)}.fac small{display:block;color:var(--mut);font-size:12px}.fac b{font-size:20px;font-weight:800}.fac .z b{font-size:14px;font-weight:700;line-height:1.4;display:block;margin-top:2px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:14px;display:none;max-width:90vw}
 @media (max-width:900px){.hide-m{display:none!important}}
-@media (max-width:520px){.hero .s1{font-size:15px}.hero .brand{margin:2px 0 6px}.hero h1{font-size:32px}.hero>p.enter{display:none}.today{margin:12px 0 10px;padding:14px}.today .ti{padding:9px 12px}.hero .askh{display:none}.hero .quick{margin-top:8px!important}.hero .hint{margin-top:12px}}
+@media (max-width:520px){.hero .s1{font-size:15px}.hero .brand{margin:2px 0 6px}.hero h1{font-size:28px}.hero>p.enter{display:none}.today{margin:12px 0 10px;padding:14px}.today .ti{padding:9px 12px}.hero .askh{display:none}.hero .quick{margin-top:8px!important}.hero .hint{margin-top:12px}}
 .hero .hint{font-size:14px;color:var(--coral);font-weight:700;margin:16px 0 8px;width:100%;max-width:560px;text-align:left}.hero .askh{font-size:12px;color:var(--mut);margin:6px 0 0;width:100%;max-width:560px;text-align:left}
 .oplist{display:grid;gap:8px;margin-top:12px}
 </style></head>
@@ -233,13 +234,15 @@ function nav(cur) {
   $('#tab').innerHTML = T.map(([t, u, d]) => u ? `<a href="${u}" class="${(cur || '홈') == t || decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/')[0] == t ? 'on' : ''}">${icon(d, 22)}${t}</a>` : `<button data-sk>${icon(d, 22)}${t}</button>`).join('');
 }
 
+// 날씨는 세종시 대표 예보(세종시청 보람동 격자, 12/21 대표님 지시). 예전 자료처럼 sj 가 없으면 66,103
+const wxSJ = () => { const W = D.wx; return W ? (W.g[W.sj || '66,103'] || Object.values(W.g)[0] || []) : []; };
 function wxTiles(now) {
   const W = D.wx, off = '<b style="color:var(--mut);font-weight:600">자료 없음</b>';
   if (!W) return `<div class="ti"><small>날씨</small>${off}</div><div class="ti"><small>미세먼지</small>${off}</div>`;
   const td = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const G = W.g[W.dg[my]] || Object.values(W.g)[0] || [], i = Math.max(0, G.findIndex(x => x.d == td)), a = G[i], b = G[i + 1];
+  const G = wxSJ(), i = Math.max(0, G.findIndex(x => x.d == td)), a = G[i], b = G[i + 1];
   const A = W.aq?.[td], A2 = W.aq?.[b?.d];
-  return `<div class="ti"><small>날씨 · ${h(W.dg[my] ? my : '세종')} 예보</small>${a ? `<b>${h(a.sky)} ${a.mn}° / ${a.mx}°</b><small style="margin-top:2px">비·눈 확률 ${a.pop}%${b ? ` · 내일 ${h(b.sky)} ${b.mn}°/${b.mx}°` : ''}</small>` : off}</div>
+  return `<div class="ti"><small>날씨 · 세종시 예보(기상청 ${h(W.asof)})</small>${a ? `<b>${h(a.sky)} ${a.mn}° / ${a.mx}°</b><small style="margin-top:2px">비·눈 확률 ${a.pop}%${b ? ` · 내일 ${h(b.sky)} ${b.mn}°/${b.mx}°` : ''}</small>` : off}</div>
    <div class="ti"><small>미세먼지 · 에어코리아 예보</small>${A ? `<b>미세 ${h(A.PM10 || '–')} · 초미세 ${h(A.PM25 || '–')}</b><small style="margin-top:2px">${A2 ? `내일 미세 ${h(A2.PM10 || '–')} · 초미세 ${h(A2.PM25 || '–')}` : '세종 예보 등급'}</small>` : off}</div>`;
 }
 // 오늘의 재료(시세앱 재료.py 가 만든 공개 칸만): 새로 공개된 세종 실거래 1건 + 부동산원 주간 지수. 호가·층·동호수 없음
@@ -252,12 +255,16 @@ function todayLine() {
   const go = x && BY[x.단지id] ? '#/단지/' + h(x.단지id) : '#/부동산';
   return `<div class="ti ev"><small>오늘의 시세 한 줄 · 국토부 실거래 ${x ? md(x.공개일) + ' 공개' : ''}${S ? ' · 부동산원 ' + md(S.기준일) + ' 주간' : ''}</small>${x ? `<a href="${go}" style="color:inherit;text-decoration:none"><b>${h(x.동네)} ${h(x.단지)} 전용 ${x.전용}㎡(${x.평}평) ${won(x.가격)}</b><small style="margin-top:2px">${md(x.계약일)} 계약 · ${vs}</small></a>` : ''}<a href="#/동/${h(my)}" style="display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:var(--coral);text-decoration:none">우리 단지 값도 보기 ›</a>${zl ? `<small style="margin-top:4px">${zl}</small>` : ''}</div>`;
 }
+// 첫 화면 '오늘의 세종'(12/21 대표님 "가독성 좋게"): 한 줄에 하나씩 세 줄, 값 크게. 작은 설명·출처는 누르면 나오는 아침 브리핑에.
+const HOME_SISE = true;  // 첫 화면에 시세 줄을 둘지(대표님 답 대기 — false 로 바꾸면 두 줄)
 function todayCard() {
-  const ev = nextEvent(), now = new Date();
-  return `<div class="today enter e2"><div class="tt"><b>오늘의 세종</b><small>${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]}) · ${h(my)}</small></div><div class="tg">
-   ${wxTiles(now)}
-   ${todayLine()}
-   <a class="ti ev" href="#/청약"><small>다가오는 청약 일정 · 청약홈 ${h(D.apply.asof).replace(/-/g, '.')} 조회</small>${ev ? `<b><span class="dday">${ev.dd ? 'D-' + ev.dd : 'D-DAY'}</span>${h(ev.t)}</b><small style="margin-top:2px">${h(ev.n)} · ${ev.d.slice(5).replace('-', '.')}</small>` : '<b>예정된 청약 일정이 없습니다</b>'}</a></div></div>`;
+  const now = new Date(), td = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const a = wxSJ().find(x => x.d == td), A = D.wx?.aq?.[td], x = D.today?.새실거래;
+  const dust = A ? (A.PM10 == A.PM25 || !A.PM25 ? A.PM10 : `${A.PM10 || '–'} · 초미세 ${A.PM25}`) : null;
+  const L = [['날씨', a ? `${a.mn}° / ${a.mx}° ${a.sky}` : null], ['미세먼지', dust]];
+  if (HOME_SISE && x) L.push(['시세', `${x.단지} ${x.전용}㎡ ${won(x.가격)}`]);
+  return `<a class="today tday enter e2" href="#/브리핑"><div class="tt"><b>오늘의 세종</b><span>${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]}) ›</span></div>
+   ${L.map(([k, v]) => `<div class="tl"><span>${k}</span><b>${v ? h(v) : '자료 없음'}</b></div>`).join('')}</a>`;
 }
 
 // ───── 홈
@@ -678,10 +685,10 @@ const BI = {날씨: '날씨·미세먼지 (기상청·에어코리아 예보)', 
 // 오늘 한 줄: 그날 자료에서 규칙 순서대로 하나만 고른다(유진 의견 12/21). ① 청약 일정 오늘·내일 ② 영하 5도 이하·미세먼지 나쁨·비눈 60% 이상 ③ 오늘 열리는 행사 ④ 청약 일정 7일 안 ⑤ 실거래 최고가 경신 ⑥ 시세 한 줄
 function headline(now) {
   const ev = nextEvent(), W = D.wx, td = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  const G = W ? (W.g[W.dg[my]] || Object.values(W.g)[0] || []) : [], a = G.find(x => x.d == td), A = W?.aq?.[td], bad = A && /나쁨/.test((A.PM10 || '') + (A.PM25 || ''));
+  const G = wxSJ(), a = G.find(x => x.d == td), A = W?.aq?.[td], bad = A && /나쁨/.test((A.PM10 || '') + (A.PM25 || ''));
   const t0 = evDay(now), EVT = (D.ev?.k || []).find(e => e.s <= t0 && e.e >= t0), x = D.today?.새실거래, md = d => d.slice(5).replace('-', '.').replace(/^0/, '');
   if (ev && ev.dd <= 1) return [`${ev.dd ? '내일' : '오늘'} ${ev.n} ${ev.t}`, `청약홈 일정 · ${md(ev.d)}`, '#/청약'];
-  if (a && a.mn <= -5) return [`아침 최저 ${a.mn}°, 영하 추위`, `낮 최고 ${a.mx}° · 기상청 ${W.dg[my] ? my : '세종'} 예보`, ''];
+  if (a && a.mn <= -5) return [`아침 최저 ${a.mn}°, 영하 추위`, `낮 최고 ${a.mx}° · 기상청 세종시 예보`, ''];
   if (bad) return [`미세먼지 ${A.PM10 || '–'} · 초미세 ${A.PM25 || '–'}`, '에어코리아 세종 예보', ''];
   if (a && a.pop >= 60) return [`비·눈 올 확률 ${a.pop}%`, `${a.sky} · 기상청 예보`, ''];
   if (EVT) return [`오늘 ${EVT.t}`, `${EVT.p} · 행사 정보`, '#/행사'];
