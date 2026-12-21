@@ -238,10 +238,21 @@ function wxTiles(now) {
   return `<div class="ti"><small>날씨 · ${h(W.dg[my] ? my : '세종')} 예보</small>${a ? `<b>${h(a.sky)} ${a.mn}° / ${a.mx}°</b><small style="margin-top:2px">비·눈 확률 ${a.pop}%${b ? ` · 내일 ${h(b.sky)} ${b.mn}°/${b.mx}°` : ''}</small>` : off}</div>
    <div class="ti"><small>미세먼지 · 에어코리아 예보</small>${A ? `<b>미세 ${h(A.PM10 || '–')} · 초미세 ${h(A.PM25 || '–')}</b><small style="margin-top:2px">${A2 ? `내일 미세 ${h(A2.PM10 || '–')} · 초미세 ${h(A2.PM25 || '–')}` : '세종 예보 등급'}</small>` : off}</div>`;
 }
+// 오늘의 재료(시세앱 재료.py 가 만든 공개 칸만): 새로 공개된 세종 실거래 1건 + 부동산원 주간 지수. 호가·층·동호수 없음
+function todayLine() {
+  const T = D.today, x = T?.새실거래, z = T?.지금과그때; if (!x && !z) return '';
+  const vs = x ? (x.최고가경신 ? '2020년 이후 최고가' : x.차이 == null ? '직전 1년 거래 없음' : x.차이 == 0 ? '직전 1년 최고가와 같음' : `직전 1년 최고가보다 ${won(Math.abs(x.차이))} ${x.차이 > 0 ? '높음' : '낮음'}`) : '';
+  const md = s => s.slice(5).replace('-', '.').replace(/^0/, '').replace('.0', '.');
+  const S = z?.매매, J = z?.전세, pc = v => (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+  const zl = S ? `아파트값 1년 ${pc(S['1년'])} · 1달 ${pc(S['1달'])}${J?.['1년'] != null ? ` · 전세 1년 ${pc(J['1년'])}` : ''}` : '';
+  const go = x && BY[x.단지id] ? '#/단지/' + h(x.단지id) : '#/부동산';
+  return `<div class="ti ev"><small>오늘의 시세 한 줄 · 국토부 실거래 ${x ? md(x.공개일) + ' 공개' : ''}${S ? ' · 부동산원 ' + md(S.기준일) + ' 주간' : ''}</small>${x ? `<a href="${go}" style="color:inherit;text-decoration:none"><b>${h(x.동네)} ${h(x.단지)} 전용 ${x.전용}㎡(${x.평}평) ${won(x.가격)}</b><small style="margin-top:2px">${md(x.계약일)} 계약 · ${vs}</small></a>` : ''}<a href="#/동/${h(my)}" style="display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:var(--coral);text-decoration:none">우리 단지 값도 보기 ›</a>${zl ? `<small style="margin-top:4px">${zl}</small>` : ''}</div>`;
+}
 function todayCard() {
   const ev = nextEvent(), now = new Date();
   return `<div class="today enter e2"><div class="tt"><b>오늘의 세종</b><small>${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]}) · ${h(my)}</small></div><div class="tg">
    ${wxTiles(now)}
+   ${todayLine()}
    <a class="ti ev" href="#/청약"><small>다가오는 청약 일정 · 청약홈 ${h(D.apply.asof).replace(/-/g, '.')} 조회</small>${ev ? `<b><span class="dday">${ev.dd ? 'D-' + ev.dd : 'D-DAY'}</span>${h(ev.t)}</b><small style="margin-top:2px">${h(ev.n)} · ${ev.d.slice(5).replace('-', '.')}</small>` : '<b>예정된 청약 일정이 없습니다</b>'}</a></div></div>`;
 }
 
@@ -1040,7 +1051,7 @@ document.addEventListener('click', e => {
   else if (d.kd) { kd = d.kd; const y = scrollY; route(); scrollTo(0, y); }
 });
 setTheme(document.documentElement.dataset.theme || 'dark');
-Promise.all(['sise', 'news', 'school', 'hoga', 'kinder', 'med', 'park', 'apply', 'transit', 'bus', 'play', 'walk', 'go', 'sport', 'map', 'pos', 'pop', 'wx', 'ev', 'lec', 'gov'].map(n => fetch(`data/${n}.json`).then(r => r.ok ? r.json() : null).catch(() => null))).then(([s, n, sc, hg, kg, me, pk, ap, tt, bs, pl, wk, go, sp, mp, ps, pp, wx, ev, lec, gov]) => { D = {map: mp, pos: ps, pop: pp, wx, ev, lec, gov, sise: s, news: n, school: sc, hoga: hg, kinder: kg, med: me, park: pk, apply: ap, transit: tt, bus: bs, play: pl, walk: wk, go, sport: sp}; s.cx.forEach(c => BY[c.id] = c); if (!DONGS().includes(my)) my = '산울동'; route(); })
+Promise.all(['sise', 'news', 'school', 'hoga', 'kinder', 'med', 'park', 'apply', 'transit', 'bus', 'play', 'walk', 'go', 'sport', 'map', 'pos', 'pop', 'wx', 'ev', 'lec', 'gov', 'today'].map(n => fetch(`data/${n}.json`).then(r => r.ok ? r.json() : null).catch(() => null))).then(([s, n, sc, hg, kg, me, pk, ap, tt, bs, pl, wk, go, sp, mp, ps, pp, wx, ev, lec, gov, today]) => { D = {map: mp, pos: ps, pop: pp, wx, ev, lec, gov, today, sise: s, news: n, school: sc, hoga: hg, kinder: kg, med: me, park: pk, apply: ap, transit: tt, bus: bs, play: pl, walk: wk, go, sport: sp}; s.cx.forEach(c => BY[c.id] = c); if (!DONGS().includes(my)) my = '산울동'; route(); })
   .catch(() => $('#v').innerHTML = '<div class="wrap page"><p>자료를 불러오지 못했습니다. 화면을 새로 열어 주세요.</p></div>');
 </script>
 </body></html>
