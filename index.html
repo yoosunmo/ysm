@@ -102,6 +102,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(
 .today{border-radius:22px;padding:16px 18px;background:var(--bg2);border:1px solid var(--line);width:100%;max-width:560px;text-align:left;margin:18px 0 14px;display:grid;gap:10px}
 .today .tt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.today .tt b{font-size:17px;font-weight:800}.today .tt small{color:var(--mut);font-size:13px}
 .today .tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.today .ti{display:block;background:var(--card);border-radius:14px;padding:11px 14px;font-size:14px}.today .ti small{display:block;color:var(--mut);font-size:12px}.today .ti b{font-size:15px}.today .ev{grid-column:span 2}
+.nb{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--coral);color:#fff;font-style:normal;font-size:12px;font-weight:800;line-height:18px;text-align:center}
 .tday{display:block;text-decoration:none;color:var(--ink);gap:0}.tday .tt{margin-bottom:4px}.tday .tt b{font-size:18px}.tday .tt span{font-size:16px;font-weight:700;color:var(--coral)}.tday .tl{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.tday .tl span{flex:0 0 72px;font-size:16px;font-weight:600;color:var(--ink);opacity:.85}.tday .tl b{font-size:20px;font-weight:800;line-height:1.3;min-width:0;overflow-wrap:anywhere}
 .dday{display:inline-block;font:800 12px Outfit,sans-serif;color:#fff;background:var(--coral);border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
 .dchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;width:100%;max-width:560px;padding:2px 0 6px;text-align:left}.dchips::-webkit-scrollbar{display:none}.dchips .chip{flex:none}
@@ -163,6 +164,12 @@ const mapUrl = (n, la, lo) => mapApp() == 'kakao'
   : `https://map.naver.com/p/search/${encodeURIComponent('세종 ' + n)}`;
 let picked = store.get('dong', null) != null, my = store.get('dong', '산울동'), saved = store.get('saved', []);
 const isSaved = id => saved.includes(id);
+// 내 단지 알림(12/21, 기기 안 알림): 저장한 단지에 지난번 본 뒤 새 실거래가 올라오면 저장 탭에 숫자, 저장 화면 맨 위에 목록. 푸시 알림은 서버가 생긴 뒤
+let seen = store.get('seen', {});
+const lastOf = id => Object.fromEntries((BY[id]?.b || []).filter(b => b.l).map(b => [b.a, b.l[0]]));
+const markSeen = id => { seen[id] = lastOf(id); store.set('seen', seen); };
+const newOf = id => { const c = BY[id], S = seen[id] || {}; return c ? (c.b || []).filter(b => b.l && b.l[0] > (S[b.a] || 0)).map(b => ({c, a: b.a, d: b.l[0], p: b.l[1], f: b.l[2], hi: !!(b.x && b.x[1] == b.l[0] && b.x[0] == b.l[1])})) : []; };
+const newAll = () => saved.flatMap(newOf).sort((a, b) => b.d - a.d);
 const icon = (d, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
 const main = c => c.b.find(b => b.a == c.m) || c.b[0];
 const deals = c => c.b.reduce((s, e) => s + (e.n1 || 0), 0);
@@ -228,10 +235,11 @@ function ask(q) {
 }
 const go = u => { if (location.hash == u) route(); else location.hash = u; };
 
+let NB = 0;
 function nav(cur) {
   $('#nav').innerHTML = M.map(m => `<a href="#/${m.k}" class="${cur == m.k ? 'on' : ''}">${m.k}</a>`).join('');
   const T = [['홈', '#/', 'M3 11l9-7 9 7v9H3z'], ['지도', '#/지도', 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14'], ['맛집', '#/맛집', 'M7 3v8a2 2 0 0 0 4 0V3 M9 11v10 M17 3c-2 0-3 2-3 6s1 5 3 5v7'], ['저장', '#/저장', 'M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z'], ['전체', '#/전체', 'M4 6h16M4 12h16M4 18h16']];
-  $('#tab').innerHTML = T.map(([t, u, d]) => u ? `<a href="${u}" class="${(cur || '홈') == t || decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/')[0] == t ? 'on' : ''}">${icon(d, 22)}${t}</a>` : `<button data-sk>${icon(d, 22)}${t}</button>`).join('');
+  $('#tab').innerHTML = T.map(([t, u, d]) => u ? `<a href="${u}" class="${(cur || '홈') == t || decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/')[0] == t ? 'on' : ''}" style="position:relative">${icon(d, 22)}${t}${t == '저장' && D && (NB = new Set(newAll().map(x => x.c.id)).size) ? `<i class="nb" aria-label="새 거래 ${NB}곳">${NB}</i>` : ''}</a>` : `<button data-sk>${icon(d, 22)}${t}</button>`).join('');
 }
 
 // 날씨는 세종시 대표 예보(세종시청 보람동 격자, 12/21 대표님 지시). 예전 자료처럼 sj 가 없으면 66,103
@@ -377,7 +385,7 @@ function apt(id) {
   <div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-start"><div><p class="eyebrow">세종 ${h(c.d)}${c.y ? ` · ${c.y}년 준공` : ''}</p><h1 style="font-size:clamp(28px,4vw,42px);font-weight:800">${h(c.n)}</h1></div><button class="save ${isSaved(c.id) ? 'on' : ''}" data-save="${h(c.id)}" aria-pressed="${isSaved(c.id)}" aria-label="저장">${HEART}</button></div>
   <div class="chips" style="margin:18px 0">${c.b.map(b => `<button class="chip ${b.a == e.a ? 'on' : ''}" data-b="${b.a}">전용 ${b.a}㎡ (${py(b.a)}평)</button>`).join('')}</div>
   ${verdictApt(c, e)}${k4(e)}
-  <div class="qbtn"><button data-jump="kpi">전세가율</button><button data-jump="hoga">호가 보기</button>${c.i?.e ? '<button data-jump="info">학군</button>' : ''}<button data-jump="flow">가격 흐름</button><button class="off" data-soon="신고가·신저가 알림">신고가·신저가 알림 <span class="soon">준비 중</span></button><button class="off" data-soon="내 단지 알림">내 단지 알림 신청 <span class="soon">준비 중</span></button></div>
+  <div class="qbtn"><button data-jump="kpi">전세가율</button><button data-jump="hoga">호가 보기</button>${c.i?.e ? '<button data-jump="info">학군</button>' : ''}<button data-jump="flow">가격 흐름</button><button data-alert="${h(c.id)}" class="${isSaved(c.id) ? 'on' : ''}" aria-pressed="${isSaved(c.id)}">${isSaved(c.id) ? '새 거래 알림 받는 중' : '새 거래·신고가 알림 받기'}</button></div>
   <div class="mine" style="margin-top:0">${box('매매 실거래', e.s, 'c1')}${box('전세 실거래', e.j, 'c4')}</div>
   ${(() => { const H = HG(c.id); if (!H) return `<div class="sec note" id="hoga">이 단지는 아직 호가를 모으지 않았습니다.</div>`; const b = H.b[e.a], T = H.t.filter(t => Math.abs(t[1] - e.a) <= 3);
     return `<div class="sec" id="hoga"><h2>지금 내놓은 값 (매매 호가)</h2><p class="eyebrow">실제 계약값이 아니라 집주인이 내놓은 값입니다. 실거래와 섞지 않고 나란히 둡니다.</p>
@@ -552,7 +560,7 @@ function popPage() {
 let shd = null, shl = -1, shm = -1, shn = 60, shq = '', fdm = -1, shLoading = false;
 function shopData() {
   if (D.shop || shLoading) return D.shop;
-  shLoading = true; fetch('data/shop.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { shLoading = false; D.shop = j || {k: [], L: [], M: [], nw: [], fail: 1}; route(); });
+  shLoading = true; fetch(`data/shop.json?d=${tdy()}`).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { shLoading = false; D.shop = j || {k: [], L: [], M: [], nw: [], fail: 1}; route(); });
   return null;
 }
 const SHL = '<div class="note">가게 자료를 불러오는 중입니다… (세종 가게 약 1만 5천 곳)</div>';
@@ -704,6 +712,7 @@ function brief() {
   const sec = (t, sub, body) => `<div class="sec"><h2 style="font-size:20px">${t}</h2>${sub ? `<p class="eyebrow">${sub}</p>` : ''}${body}</div>`;
   return `<div class="wrap page">${crumb([['전체', '#/전체'], ['아침 브리핑']])}${ph('c7', '아침 브리핑', `${now.getMonth() + 1}월 ${now.getDate()}일 (${'일월화수목금토'[now.getDay()]}) 아침, ${h(my)} 기준으로 오늘 볼 것만 모았습니다.`)}
   ${(HL => HL ? `<${HL[2] ? `a href="${h(HL[2])}"` : 'div'} style="display:block;background:var(--coral);color:#fff;border-radius:20px;padding:18px 20px;margin-bottom:14px;text-decoration:none"><small style="font-weight:700;opacity:.85">오늘 한 줄</small><b style="display:block;font-size:clamp(21px,5.4vw,28px);line-height:1.3;margin:4px 0 6px">${h(HL[0])}</b><small style="opacity:.85">${h(HL[1])}</small></${HL[2] ? 'a' : 'div'}>` : '')(headline(now))}
+  ${(N => N.length ? `<a class="note" href="#/저장" style="display:block;margin-bottom:14px;text-decoration:none;color:inherit;font-size:16px"><b>저장한 단지에 새 실거래 ${N.length}건</b> · ${h(N[0].c.n)} ${won(N[0].p)}${N[0].hi ? ', 2020년 이후 최고가' : ''} <span style="color:var(--coral);font-weight:700">보기 ›</span></a>` : '')(newAll())}
   <div class="today" style="max-width:none;margin:0"><div class="tg">${wxTiles(now)}${todayLine()}
    <a class="ti ev" href="#/청약"><small>다가오는 청약 일정 · 청약홈 ${h(D.apply.asof).replace(/-/g, '.')} 조회</small>${ev ? `<b><span class="dday">${ev.dd ? 'D-' + ev.dd : 'D-DAY'}</span>${h(ev.t)}</b><small style="margin-top:2px">${h(ev.n)} · ${ev.d.slice(5).replace('-', '.')}</small>` : '<b>예정된 청약 일정이 없습니다</b>'}</a></div></div>
   ${sec('이번 주 행사', `오늘부터 7일 · ${D.ev ? h(D.ev.got).replace(/-/g, '.') + ' 조회' : '자료 없음'}`, `<div class="list" style="margin-top:12px">${EV.map(e => evRow(e, t0)).join('') || '<p style="color:var(--mut)">이번 주에 등록된 공연·축제가 없습니다.</p>'}</div><p style="margin-top:10px"><a class="btn ghost" href="#/행사">행사 모두 보기 →</a></p>`)}
@@ -830,8 +839,10 @@ function all() {
   return `<div class="wrap page">${crumb([['전체']])}<h1 style="font-size:clamp(30px,4vw,44px);font-weight:800;margin-bottom:24px">전체 메뉴</h1>${STANDALONE ? '' : '<button class="btn" data-ins style="margin:-8px 0 24px">폰 홈 화면에 추가 · 앱처럼 바로 열기</button>'}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px">${G.map(([g, L]) => `<div><p class="eyebrow" style="margin-bottom:8px">${g}</p><div class="list">${L.map(([k, s]) => `<a class="row" href="#/${k}"><span><b>${({센터: '복합커뮤니티센터', 아이: '아이 키우기', 병원: '병원·약국', 공원: '공원·산책길', 청약: '청약·분양 달력'})[k] || k}</b><small>${s}</small></span><span>→</span></a>`).join('')}</div></div>`).join('')}</div><div class="sec" style="margin-top:36px"><h2 style="font-size:20px;font-weight:800">지도 앱</h2><p class="eyebrow" style="margin:4px 0 12px">장소의 '지도 ↗'를 누르면 이 앱으로 열립니다 · 이 기기에 기억</p><div class="chips">${[['naver', '네이버 지도'], ['kakao', '카카오맵']].map(([v, n]) => `<button class="chip${mapApp() == v ? ' on' : ''}" data-mapapp="${v}" aria-pressed="${mapApp() == v}">${n}</button>`).join('')}</div></div></div>`;
 }
 function savedPage() {
-  const L = saved.map(id => BY[id]).filter(Boolean);
-  return `<div class="wrap page">${crumb([['저장']])}<h1 style="font-size:clamp(30px,4vw,44px);font-weight:800">저장한 것</h1><p class="eyebrow" style="margin:6px 0 20px">이 기기에만 저장됩니다</p>${L.length ? `<div class="list">${L.map(aptRow).join('')}</div>` : '<div class="note">아직 없습니다. 단지 화면 오른쪽 위 하트를 누르면 여기에 모입니다.</div>'}</div>`;
+  const L = saved.map(id => BY[id]).filter(Boolean), N = newAll(); saved.forEach(markSeen);
+  const dd = v => `${String(v).slice(2, 4)}.${+String(v).slice(4, 6)}.${+String(v).slice(6)}`;
+  return `<div class="wrap page">${crumb([['저장']])}<h1 style="font-size:clamp(30px,4vw,44px);font-weight:800">저장한 것</h1><p class="eyebrow" style="margin:6px 0 20px">이 기기에만 저장됩니다 · 저장한 단지에 새 실거래가 올라오면 아래 저장 탭에 숫자가 뜹니다</p>
+  ${N.length ? `<div class="sec" style="margin-top:0"><h2 style="font-size:20px">지난번 본 뒤 새로 올라온 거래 ${N.length}건</h2><p class="eyebrow">국토부 실거래 ${ymd(D.sise.asof)} 기준 · 계약일 순 · 이 화면을 열면 본 것으로 표시</p><div class="list" style="margin-top:12px">${N.map(x => `<a class="row" href="#/단지/${h(x.c.id)}"><span><b>${h(x.c.n)}</b><small>전용 ${x.a}㎡ · ${x.f ?? '–'}층 · ${dd(x.d)} 계약${x.hi ? ' · <b style="color:var(--coral)">2020년 이후 최고가</b>' : ''}</small></span><span class="r num"><b>${won(x.p)}</b></span></a>`).join('')}</div></div><h2 style="font-size:20px;margin:28px 0 12px">저장한 단지</h2>` : ''}${L.length ? `<div class="list">${L.map(aptRow).join('')}</div>` : '<div class="note">아직 없습니다. 단지 화면 오른쪽 위 하트를 누르면 여기에 모입니다.</div>'}</div>`;
 }
 function sources() {
   const R = [['아파트 실거래(매매·전월세)', '국토교통부 실거래가 공개시스템', '매일 아침', ymd(D.sise.asof)], ['아파트 매매 호가(단지·타입별 범위)', 'KB부동산 매매 매물(같은 집 합쳐 셈, 중개사 표시 안 함)', '매일 아침(산울·해밀) · 그 밖의 동은 며칠 간격', Object.values(D.hoga.asof).sort().pop()], ['단지 정보·관리비', 'K-apt 공동주택관리정보시스템', '반기', '2026년 1월·7월'], ['배정 학교·통학구역', '세종시교육청 학구도', '학기', D.school.asof], ['유치원 정원·현원·운영 시간', '유치원알리미(교육부) Open API', '반기 공시', D.kinder.asof], ['병원·약국 운영 시간·전화', '국립중앙의료원(공공데이터포털)', '수시', D.med.asof], ['공원', '세종시 도시공원정보(공공데이터포털)', '수시', D.park.asof], ['청약·분양 일정', '한국부동산원 청약홈(공공데이터포털)', '공고 때마다', D.apply.asof], ['열차·고속·시외버스 시간표', '국토교통부 TAGO(공공데이터포털)', '그날 시간표', D.transit.asof], ['버스 정류장·노선·첫차·막차', '국토교통부 TAGO 버스정류소·노선(공공데이터포털)', '매일', D.bus?.asof || '–'], ['어린이 놀이터', '행정안전부 어린이놀이시설 정보(공공데이터포털)', '매일', D.play?.asof || '–'], ['운동 시설(공공체육시설)', '세종시설관리공단 공공체육시설 현황', '매일', D.sport?.asof || '–'], ['운동 시설 요금', '세종시 통합예약 이용요금 안내', '바뀔 때', D.sport?.fee_asof || '–'], ['가볼 곳(관광지·문화시설·레포츠)', '한국관광공사 국문 관광정보(공공데이터포털)', '매일', D.go?.asof || '–'], ['걷기길(둘레길 코스)', '세종시 여행정보 누리집 둘레길여행(공공누리 4유형)', '바뀌면 손으로', D.walk?.asof || '–'], ['복합커뮤니티센터 강좌', '세종시 읍면동 누리집 주민자치프로그램', '매일 아침', D.lec?.got || '확인 못 함'], ['시청 고시·공고·입법예고', '세종시 누리집 고시공고·입법예고 게시판', '매일 아침', D.gov?.got || '확인 못 함'], ['세종시 지원 사업', '세종시 누리집 세종시 보조금 현황', '매일 아침', D.gov?.got || '확인 못 함'], ['행사·축제', '한국문화정보원 한눈에보는문화정보 · 한국관광공사 축제 정보(공공데이터포털)', '매일 아침', D.ev?.got || '확인 못 함'], ['가게(업종·주소·층)', '소상공인시장진흥공단 상가(상권)정보(공공데이터포털)', '분기(매일 확인)', D.shop?.ym || '화면을 열면 불러옴'], ['날씨·미세먼지 예보', '기상청 단기예보·에어코리아 미세먼지 예보(공공데이터포털)', '매일 아침(기상청 02시·에어코리아 05시 발표분)', D.wx?.asof || '–'], ['동별 인구·세대', '행정안전부 주민등록 인구통계(행정동 기준)', '매월(매일 확인)', D.pop?.asof || '–'], ['세종 소식·일정', 'LH·청약홈·행복청·국회·시의회 원문', '매주 금요일', D.news.asof]];
@@ -1080,7 +1091,8 @@ if (TOUCH) {
 navMark();
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('#thm,[data-ask],[data-mn],[data-mw],[data-mo2],[data-soon],[data-jump],[data-bf],[data-sk],[data-my],[data-save],[data-b],[data-k],[data-lv],[data-go],[data-kd],[data-md],[data-mk],[data-mo],[data-pd],[data-tk],[data-bd],[data-pg],[data-gog],[data-spk],[data-spf],[data-mapapp],[data-shd],[data-shl],[data-shm],[data-shn],[data-fdm],[data-evf],[data-lcd],[data-lcs],[data-gvt],[data-gvc],[data-gvn],[data-pga],[data-ins],[data-insx]'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('#thm,[data-ask],[data-mn],[data-mw],[data-mo2],[data-soon],[data-jump],[data-bf],[data-sk],[data-my],[data-save],[data-b],[data-k],[data-lv],[data-go],[data-kd],[data-md],[data-mk],[data-mo],[data-pd],[data-tk],[data-bd],[data-pg],[data-gog],[data-spk],[data-spf],[data-mapapp],[data-shd],[data-shl],[data-shm],[data-shn],[data-fdm],[data-evf],[data-lcd],[data-lcs],[data-gvt],[data-gvc],[data-gvn],[data-pga],[data-ins],[data-insx],[data-alert]'); if (!t) return; const d = t.dataset;
+  if (d.alert) { const on = !isSaved(d.alert); saved = on ? [d.alert, ...saved] : saved.filter(x => x != d.alert); store.set('saved', saved); if (on) markSeen(d.alert); toast(on ? '저장했어요. 새 실거래가 올라오면 아래 저장 탭에 숫자로 알려 드려요' : '알림을 껐어요(저장에서도 빠짐)'); const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.ins != null) { install(); return; } if (d.insx != null) { $('#ins').classList.remove('open'); return; }
   if (t.id == 'thm') setTheme(document.documentElement.dataset.theme == 'dark' ? 'light' : 'dark');
   else if (d.ask) ask(d.ask);
@@ -1091,7 +1103,7 @@ document.addEventListener('click', e => {
   else if (d.bf) { const B = store.get('brief', {t: '07:00', d: my, on: {날씨: true, 급식: false, '청약 마감': true, 행사: false}}); B.on[d.bf] = !B.on[d.bf]; store.set('brief', B); t.setAttribute('aria-checked', B.on[d.bf]); }
   else if ('sk' in d) skOpen();
   else if (d.my) { my = d.my; picked = true; store.set('dong', my); md = null; kd = null; pd = null; bd = null; const y = scrollY; route(); scrollTo(0, y); }
-  else if (d.save) { saved = isSaved(d.save) ? saved.filter(x => x != d.save) : [d.save, ...saved]; store.set('saved', saved); t.classList.toggle('on'); t.setAttribute('aria-pressed', isSaved(d.save)); }
+  else if (d.save) { saved = isSaved(d.save) ? saved.filter(x => x != d.save) : [d.save, ...saved]; store.set('saved', saved); if (isSaved(d.save)) markSeen(d.save); t.classList.toggle('on'); t.setAttribute('aria-pressed', isSaved(d.save)); }
   else if (d.b) { band = +d.b; const y = scrollY; $('#v').innerHTML = apt(location.hash.split('/')[2] && decodeURIComponent(location.hash.split('/').slice(2).join('/'))); scrollTo(0, y); }
   else if (d.k) { kind = d.k; const y = scrollY; $('#v').innerHTML = apt(decodeURIComponent(location.hash.split('/').slice(2).join('/'))); scrollTo(0, y); }
   else if (d.lv) { store.set('lv', d.lv); route(); }
@@ -1113,7 +1125,7 @@ document.addEventListener('click', e => {
   else if (d.kd) { kd = d.kd; const y = scrollY; route(); scrollTo(0, y); }
 });
 setTheme(document.documentElement.dataset.theme || 'dark');
-Promise.all(['sise', 'news', 'school', 'hoga', 'kinder', 'med', 'park', 'apply', 'transit', 'bus', 'play', 'walk', 'go', 'sport', 'map', 'pos', 'pop', 'wx', 'ev', 'lec', 'gov', 'today'].map(n => fetch(`data/${n}.json`).then(r => r.ok ? r.json() : null).catch(() => null))).then(([s, n, sc, hg, kg, me, pk, ap, tt, bs, pl, wk, go, sp, mp, ps, pp, wx, ev, lec, gov, today]) => { D = {map: mp, pos: ps, pop: pp, wx, ev, lec, gov, today, sise: s, news: n, school: sc, hoga: hg, kinder: kg, med: me, park: pk, apply: ap, transit: tt, bus: bs, play: pl, walk: wk, go, sport: sp}; s.cx.forEach(c => BY[c.id] = c); if (!DONGS().includes(my)) my = '산울동'; route(); })
+Promise.all(['sise', 'news', 'school', 'hoga', 'kinder', 'med', 'park', 'apply', 'transit', 'bus', 'play', 'walk', 'go', 'sport', 'map', 'pos', 'pop', 'wx', 'ev', 'lec', 'gov', 'today'].map(n => fetch(`data/${n}.json?d=${tdy()}`).then(r => r.ok ? r.json() : null).catch(() => null))).then(([s, n, sc, hg, kg, me, pk, ap, tt, bs, pl, wk, go, sp, mp, ps, pp, wx, ev, lec, gov, today]) => { D = {map: mp, pos: ps, pop: pp, wx, ev, lec, gov, today, sise: s, news: n, school: sc, hoga: hg, kinder: kg, med: me, park: pk, apply: ap, transit: tt, bus: bs, play: pl, walk: wk, go, sport: sp}; s.cx.forEach(c => BY[c.id] = c); saved.forEach(id => { if (!seen[id] && BY[id]) markSeen(id); }); if (!DONGS().includes(my)) my = '산울동'; route(); })
   .catch(() => $('#v').innerHTML = '<div class="wrap page"><p>자료를 불러오지 못했습니다. 화면을 새로 열어 주세요.</p></div>');
 </script>
 </body></html>
