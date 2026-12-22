@@ -410,16 +410,40 @@ function apt(id) {
 function town() {
   return `<div class="wrap page">${crumb([['동네']])}${ph('c4', '동네', '이사 오기 전에 알고 싶은 것: 사람, 학교, 동네 시설.')}<div class="bento" style="grid-auto-rows:140px">${[['지도', '세종 지도 · 내 장소 표시', 'c3'], ['아이', '유치원 정원·운영 시간·연락처', 'c6'], ['학교', '배정 학교와 단지', 'c4'], ['병원', '병원·약국 연락처·운영 시간', 'c5'], ['공원', '동네 공원과 걷기 좋은 길', 'c4'], ['가볼', '세종 관광지·문화시설·체험', 'c7'], ['운동', '테니스·풋살·축구장 요금·예약', 'c2'], ['인구', '동별 인구와 변화', 'c3'], ['센터', '복합커뮤니티센터 강좌·시설', 'c4']].map(([k, s, c]) => `<a class="tile t-w" href="#/${k}" style="background:var(--${c})">${AR}<h3>${k == '센터' ? '복합커뮤니티센터' : k == '아이' ? '아이 키우기' : k == '병원' ? '병원·약국' : k == '공원' ? '공원·산책길' : k == '가볼' ? '가볼 곳' : k == '운동' ? '운동 시설' : k}</h3><small>${s}</small></a>`).join('')}</div></div>`;
 }
-// 검색용 모음 페이지(med/, aca/)로 가는 한 줄(12/22 준비): 대표님 공개 확인 뒤 PGLINK = true. 깃허브 주소가 아닌 곳(클로드 주소)에는 그 페이지가 없어 전체 주소로 새 창에 연다
+// 검색용 모음 페이지(med/, aca/)로 가는 한 줄(12/22 준비): 대표님 공개 승인(12/22). 깃허브 주소가 아닌 곳(클로드 주소)에는 그 페이지가 없어 전체 주소로 새 창에 연다
 const PGLINK = true;
 const pgLink = (path, t, sub) => { if (!PGLINK) return ''; const here = /(^|\.)github\.io$|^localhost$/.test(location.hostname); return `<div class="list" style="margin-bottom:16px"><a class="row" href="${here ? '' : 'https://yoosunmo.github.io/ysm/'}${path}"${here ? '' : ' target="_blank" rel="noopener"'}><span><b>${t}</b><small>${sub}</small></span><span class="r">›</span></a></div>`; };
+// 임신·출산·육아 지원 페이지(baby/)로 가는 한 줄: 12/22 준비, 대표님 공개 확인 뒤 BABY = true (깃허브_올리기.py BABY_PAGES 도 함께)
+const BABY = false;
+const babyLink = () => BABY ? pgLink('baby/', '임신·출산·육아 지원 모음', '세종시와 정부 지원금, 2027년에 바뀌는 내용') : '';
+// 학교별 학생 수(학교알리미 4월 1일 기준)·급식(나이스 점심 7일치): 12/22 준비, 대표님 공개 확인 뒤 EDU = true (깃허브_올리기.py EDU_DATA 도 함께)
+const EDU = true;
+const mdw = s => `${+s.slice(4, 6)}.${+s.slice(6)}(${'일월화수목금토'[new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6)).getDay()]})`;
+const ymd8 = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+const dishes = L => L.map(([n, a]) => `<span style="white-space:normal">${h(n)}${a ? `<small style="display:inline;color:var(--mut);margin-left:3px">${h(a)}</small>` : ''}</span>`).join('<span style="color:var(--mut)"> · </span>');
+function mealBox(n) {
+  const t = ymd8(new Date()), M = Object.entries(D.edu?.m?.[n] || {}).filter(([d]) => d >= t).sort(); if (!M.length) return '<p style="font-size:14px;color:var(--mut);margin:6px 0 0">등록된 급식이 없습니다. 방학이거나 아직 올라오지 않은 때입니다.</p>';
+  const row = ([d, L]) => `<p style="font-size:15px;line-height:1.7;margin:6px 0 0"><b>${d == t ? '오늘 ' : ''}${mdw(d)}</b><br>${dishes(L)}</p>`;
+  return row(M[0]) + (M.length > 1 ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;color:var(--mut);padding:6px 0">다음 급식 ${M.length - 1}일 보기</summary>${M.slice(1).map(row).join('')}</details>` : '');
+}
+function eduBox(n) {
+  if (!EDU || !D.edu) return '';
+  const s = D.edu.s[n], me = store.get('mysch', '') == n;
+  return `<div style="padding-bottom:12px">${s ? `<p class="num" style="font-size:16px;margin:0"><b>학생 ${s[1].toLocaleString()}명 · 학급당 ${s[4]}명</b></p><p class="num" style="font-size:14px;color:var(--mut);margin:4px 0 0">${s[5].map((x, i) => `${i + 1}학년 ${x}반`).join(' · ')}${s[2] ? ` · 특수학급 ${s[2]}반` : ''}</p>` : '<p style="font-size:14px;color:var(--mut);margin:0">2026년 세종 학교 공시에 없는 학교라 학생 수가 없습니다.</p>'}
+  ${s || D.edu.m[n] ? `<p style="font-weight:700;margin:14px 0 0">점심 급식</p>${mealBox(n)}` : ''}<button class="chip ${me ? 'on' : ''}" data-mysch="${h(n)}" style="margin-top:12px">${me ? '우리 아이 학교 ✓' : '우리 아이 학교로 고르기'}</button></div>`;
+}
+function mySchool() {
+  const n = store.get('mysch', ''); if (!EDU || !D.edu || !n || !D.school.sc[n]) return '';
+  return `<div class="note" style="margin-bottom:16px"><b style="font-size:17px">${h(n)} 점심 급식</b>${mealBox(n)}</div>`;
+}
 function school() {
   const S = Object.entries(D.school.sc), lv = store.get('lv', '초'), L = S.filter(([, v]) => v.lv == lv).sort((a, b) => b[1].cx.length - a[1].cx.length);
-  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['학교']])}${ph('c4', '학교', '세종 아파트 단지마다 배정되는 학교를 학교 쪽에서 거꾸로 봅니다.')}${pgLink('aca/', '학원·교습소 찾기', '과목·동별 주소와 신고된 수강료')}
+  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['학교']])}${ph('c4', '학교', '세종 아파트 단지마다 배정되는 학교를 학교 쪽에서 거꾸로 봅니다.')}${pgLink('aca/', '학원·교습소 찾기', '과목·동별 주소와 신고된 수강료')}${mySchool()}
   <div class="chips" style="margin-bottom:16px">${['초', '중', '고'].map(x => `<button class="chip ${x == lv ? 'on' : ''}" data-lv="${x}">${x}등학교</button>`).join('')}</div>
-  <div class="list">${L.map(([n, v]) => `<details class="row" style="display:block"><summary style="display:flex;justify-content:space-between;gap:12px;cursor:pointer;list-style:none"><span><b>${h(n)}</b><small>${h(v.zone)}</small></span><span class="r num"><b>${v.cx.length}개 단지</b><small>${lv == '초' ? '배정' : '가장 가까운 학교로 셈'}</small></span></summary><div style="margin-top:12px;display:grid;gap:4px">${v.cx.sort((a, b) => a[1] - b[1]).map(([id, m]) => BY[id] ? `<a href="#/단지/${h(id)}" style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)"><span>${h(BY[id].n)} <small style="color:var(--mut)">${h(BY[id].d)}</small></span><span class="num" style="color:var(--mut)">${m.toLocaleString()}m</span></a>` : '').join('')}</div></details>`).join('')}</div>
+  <div class="list">${L.map(([n, v]) => `<details class="row" style="display:block"><summary style="display:flex;justify-content:space-between;gap:12px;cursor:pointer;list-style:none"><span><b>${h(n)}</b><small>${h(v.zone)}</small></span><span class="r num"><b>${v.cx.length}개 단지</b><small>${lv == '초' ? '배정' : '가장 가까운 학교로 셈'}</small></span></summary><div style="margin-top:12px;display:grid;gap:4px">${eduBox(n)}${v.cx.sort((a, b) => a[1] - b[1]).map(([id, m]) => BY[id] ? `<a href="#/단지/${h(id)}" style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)"><span>${h(BY[id].n)} <small style="color:var(--mut)">${h(BY[id].d)}</small></span><span class="num" style="color:var(--mut)">${m.toLocaleString()}m</span></a>` : '').join('')}</div></details>`).join('')}</div>
   <p class="src">통학구역·학군: 세종시교육청 학구도(학교교통 자료 ${h(D.school.asof)} 조회) · 거리는 단지에서 학교까지 직선거리 어림.</p>
-  <div class="note sec">학교별 학생 수·학급당 학생 수는 학교알리미 공시 자료를 연결할 예정입니다. 연결 전에는 숫자를 싣지 않습니다.</div></div>`;
+  ${EDU && D.edu ? `<p class="src">학생 수·학급 수: 학교알리미 공시(${h(D.edu.base).replace(/-/g, '.')} 기준, 특수학급 포함). 학급당 학생 수는 공시된 값 그대로입니다. · 급식: 나이스 교육정보 개방포털(${h(D.edu.got).replace(/-/g, '.')} 조회), 학교 사정으로 바뀔 수 있습니다.</p>
+  <p class="src">메뉴 옆 작은 숫자는 알레르기 번호입니다. 1 난류 2 우유 3 메밀 4 땅콩 5 대두 6 밀 7 고등어 8 게 9 새우 10 돼지고기 11 복숭아 12 토마토 13 아황산류 14 호두 15 닭고기 16 쇠고기 17 오징어 18 조개류 19 잣. 알레르기가 있으면 학교 식단표로 꼭 확인하세요.</p></div>` : `<div class="note sec">학교별 학생 수·학급당 학생 수는 학교알리미 공시 자료를 연결할 예정입니다. 연결 전에는 숫자를 싣지 않습니다.</div></div>`}`;
 }
 let kd = null, pgk = '전체';
 const PGO = ['공원·공공', '아파트 단지', '실내 놀이터·가게', '기관 안'];
@@ -434,7 +458,7 @@ function playBlock(cur) {
 function kids() {
   const K = D.kinder.k, ds = [...new Set(K.map(x => x.d))].sort((a, b) => (a == '읍·면') - (b == '읍·면') || a.localeCompare(b)), cur = kd && ds.includes(kd) ? kd : ds.includes(my) ? my : ds[0], L = K.filter(x => x.d == cur);
   const tot = L.reduce((a, x) => [a[0] + x.cap, a[1] + x.now], [0, 0]);
-  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['아이 키우기']])}${ph('c6', '아이 키우기', '동네 유치원의 정원과 지금 다니는 아이 수, 운영 시간, 연락처, 그리고 놀이터를 한 화면에.')}${nearBlock('유치원', K, my, x => x.t)}
+  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['아이 키우기']])}${ph('c6', '아이 키우기', '동네 유치원의 정원과 지금 다니는 아이 수, 운영 시간, 연락처, 그리고 놀이터를 한 화면에.')}${babyLink()}${nearBlock('유치원', K, my, x => x.t)}
   <div class="chips" style="margin-bottom:16px">${ds.map(d => `<button class="chip ${d == cur ? 'on' : ''}" data-kd="${h(d)}">${h(d)} ${K.filter(x => x.d == d).length}</button>`).join('')}</div>
   <div class="kpis" style="margin-bottom:16px"><div class="kpi"><small>${h(cur)} 유치원</small><b class="num">${L.length}곳</b></div><div class="kpi"><small>정원 합계</small><b class="num">${tot[0].toLocaleString()}명</b></div><div class="kpi"><small>다니는 아이</small><b class="num">${tot[1].toLocaleString()}명</b></div><div class="kpi"><small>남은 자리 어림</small><b class="num">${Math.max(0, tot[0] - tot[1]).toLocaleString()}명</b></div></div>
   <div class="list">${L.map(x => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px"><span><b>${h(x.n)}</b><small>${h(x.t)} · ${h(x.a.replace('세종특별자치시 ', ''))}</small></span><span class="r num"><b>${x.now}/${x.cap}명</b><small>다니는 아이/정원 · ${x.cl}학급</small></span></div><div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--mut)"><span>운영 ${h(x.h || '–')}</span>${x.tel ? `<a href="tel:${h(x.tel)}" style="color:var(--ink);text-decoration:underline">${h(x.tel)}</a>` : ''}${x.hp && /^https?:/.test(x.hp) ? `<a href="${h(x.hp)}" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">누리집</a>` : ''}</div></div>`).join('')}</div>
@@ -692,6 +716,7 @@ function govPage() {
     const F = G.sp.filter(x => has(x.t, x.d, x.tg, x.dp));
     body = `<div class="sec" style="margin-top:0"><h2>세종시 지원 사업 <small style="font-size:14px;color:var(--mut);font-weight:500">${G.sp.length}개</small></h2>
     <p class="eyebrow" style="margin:8px 0 12px">세종시가 시민에게 주는 보조금·감면·서비스 목록입니다. 신청 기한과 자격은 해마다 바뀔 수 있어 신청 전 세종시 안내 화면을 확인하세요.</p>
+    ${babyLink()}
     ${inp('찾기 (예: 청년, 월세, 출산, 어르신, 장애)')}
     <div class="list">${F.map(supRow).join('') || '<p style="color:var(--mut)">맞는 사업이 없습니다.</p>'}</div></div>`;
   }
@@ -704,7 +729,7 @@ function soon(k) {
   return `<div class="wrap page">${crumb([...up, [t]])}${ph(c, t, s, '<p style="margin-top:14px"><span class="soon">준비 중</span></p>')}<div class="sec"><h2>들어올 내용</h2><div class="list" style="margin-top:14px">${L.map(x => `<div class="row"><span>${h(x)}</span><span class="soon">준비 중</span></div>`).join('')}</div><p class="src">받을 자료: ${h(src)}</p></div>${k == '가게' ? '' : ''}</div>`;
 }
 
-const BI = {날씨: '날씨·미세먼지 (기상청·에어코리아 예보)', 급식: '아이 학교 급식 메뉴 (연동 예정)', '청약 마감': '청약 접수 마감·당첨 발표 (청약홈 자료)', 행사: '이번 주 공연·축제 (문화정보원·관광공사)'};
+const BI = {날씨: '날씨·미세먼지 (기상청·에어코리아 예보)', 급식: EDU ? '학교 화면에서 고른 우리 아이 학교의 점심 메뉴' : '아이 학교 급식 메뉴 (연동 예정)', '청약 마감': '청약 접수 마감·당첨 발표 (청약홈 자료)', 행사: '이번 주 공연·축제 (문화정보원·관광공사)'};
 // 오늘 한 줄: 그날 자료에서 규칙 순서대로 하나만 고른다(유진 의견 12/21). ① 청약 일정 오늘·내일 ② 영하 5도 이하·미세먼지 나쁨·비눈 60% 이상 ③ 오늘 열리는 행사 ④ 청약 일정 7일 안 ⑤ 실거래 최고가 경신 ⑥ 시세 한 줄
 function headline(now) {
   const ev = nextEvent(), W = D.wx, td = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -729,6 +754,7 @@ function brief() {
   ${(N => N.length ? `<a class="note" href="#/저장" style="display:block;margin-bottom:14px;text-decoration:none;color:inherit;font-size:16px"><b>저장한 단지에 새 실거래 ${N.length}건</b> · ${h(N[0].c.n)} ${won(N[0].p)}${N[0].hi ? ', 2020년 이후 최고가' : ''} <span style="color:var(--coral);font-weight:700">보기 ›</span></a>` : '')(newAll())}
   <div class="today" style="max-width:none;margin:0"><div class="tg">${wxTiles(now)}${todayLine()}
    <a class="ti ev" href="#/청약"><small>다가오는 청약 일정 · 청약홈 ${h(D.apply.asof).replace(/-/g, '.')} 조회</small>${ev ? `<b><span class="dday">${ev.dd ? 'D-' + ev.dd : 'D-DAY'}</span>${h(ev.t)}</b><small style="margin-top:2px">${h(ev.n)} · ${ev.d.slice(5).replace('-', '.')}</small>` : '<b>예정된 청약 일정이 없습니다</b>'}</a></div></div>
+  ${EDU && D.edu && D.school.sc[store.get('mysch', '')] ? `<div class="sec">${mySchool()}<p><a class="btn ghost" href="#/학교">학교 화면 보기 →</a></p></div>` : ''}
   ${sec('이번 주 행사', `오늘부터 7일 · ${D.ev ? h(D.ev.got).replace(/-/g, '.') + ' 조회' : '자료 없음'}`, `<div class="list" style="margin-top:12px">${EV.map(e => evRow(e, t0)).join('') || '<p style="color:var(--mut)">이번 주에 등록된 공연·축제가 없습니다.</p>'}</div><p style="margin-top:10px"><a class="btn ghost" href="#/행사">행사 모두 보기 →</a></p>`)}
   ${n?.next?.length ? `<details class="sec"><summary style="cursor:pointer;font-weight:800;font-size:18px">다가오는 세종 일정 ${Math.min(3, n.next.length)}건</summary><p class="eyebrow" style="margin-top:8px">${h(n.asof)} 정리 · 공고·회의록·보도자료 원문 확인</p><div class="list" style="margin-top:12px">${n.next.slice(0, 3).map(x => `<div class="row"><span><b>${h(x[1])}</b><small>${h(x[0])}</small></span></div>`).join('')}</div></details>` : ''}
   ${STANDALONE ? '' : `<div class="note" style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span>아침마다 바로 열 수 있게 폰 홈 화면에 YSM을 놓아 두세요.</span><button class="btn" data-ins>홈 화면에 추가</button></div>`}
@@ -1084,7 +1110,7 @@ function route() {
 }
 function dongPager() {
   const g = $('#dpg'); if (!g) return; const C = [...g.children], step = () => C[0].offsetWidth + 14;
-  const cnt = () => { const i = Math.round(g.scrollLeft / step()); $('#dpgc').textContent = `${i + 1}/${C.length}`; };
+  const cnt = () => { const i = Math.round(g.scrollLeft / step()); const e = $('#dpgc'); if (e) e.textContent = `${i + 1}/${C.length}`; };
   const i0 = Math.max(0, C.findIndex(c => c.dataset.d == my)); g.scrollLeft = i0 * step(); cnt();
   g.onscroll = () => { clearTimeout(g.t); g.t = setTimeout(cnt, 60); };
 }
@@ -1144,7 +1170,7 @@ if (TOUCH) {
 navMark();
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('#thm,[data-ask],[data-mn],[data-mw],[data-mo2],[data-soon],[data-jump],[data-bf],[data-sk],[data-my],[data-save],[data-b],[data-k],[data-lv],[data-go],[data-kd],[data-md],[data-mk],[data-mo],[data-pd],[data-tk],[data-bd],[data-pg],[data-gog],[data-spk],[data-spf],[data-mapapp],[data-shd],[data-shl],[data-shm],[data-shn],[data-fdm],[data-evf],[data-lcd],[data-lcs],[data-gvt],[data-gvc],[data-gvn],[data-pga],[data-ins],[data-insx],[data-alert],[data-dpg],[data-fcat]'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('#thm,[data-ask],[data-mn],[data-mw],[data-mo2],[data-soon],[data-jump],[data-bf],[data-sk],[data-my],[data-save],[data-b],[data-k],[data-lv],[data-mysch],[data-go],[data-kd],[data-md],[data-mk],[data-mo],[data-pd],[data-tk],[data-bd],[data-pg],[data-gog],[data-spk],[data-spf],[data-mapapp],[data-shd],[data-shl],[data-shm],[data-shn],[data-fdm],[data-evf],[data-lcd],[data-lcs],[data-gvt],[data-gvc],[data-gvn],[data-pga],[data-ins],[data-insx],[data-alert],[data-dpg],[data-fcat]'); if (!t) return; const d = t.dataset;
   if (d.dpg) { const g = $('#dpg'); if (g) g.scrollBy({left: +d.dpg * (g.children[0].offsetWidth + 14), behavior: 'smooth'}); return; }
   if (d.alert) { const on = !isSaved(d.alert); saved = on ? [d.alert, ...saved] : saved.filter(x => x != d.alert); store.set('saved', saved); if (on) markSeen(d.alert); toast(on ? '저장했어요. 새 실거래가 올라오면 아래 저장 탭에 숫자로 알려 드려요' : '알림을 껐어요(저장에서도 빠짐)'); const y = scrollY; route(); scrollTo(0, y); return; }
   if (d.ins != null) { install(); return; } if (d.insx != null) { $('#ins').classList.remove('open'); return; }
@@ -1160,6 +1186,7 @@ document.addEventListener('click', e => {
   else if (d.save) { saved = isSaved(d.save) ? saved.filter(x => x != d.save) : [d.save, ...saved]; store.set('saved', saved); if (isSaved(d.save)) markSeen(d.save); t.classList.toggle('on'); t.setAttribute('aria-pressed', isSaved(d.save)); }
   else if (d.b) { band = +d.b; const y = scrollY; $('#v').innerHTML = apt(location.hash.split('/')[2] && decodeURIComponent(location.hash.split('/').slice(2).join('/'))); scrollTo(0, y); }
   else if (d.k) { kind = d.k; const y = scrollY; $('#v').innerHTML = apt(decodeURIComponent(location.hash.split('/').slice(2).join('/'))); scrollTo(0, y); }
+  else if (d.mysch) { const o = store.get('mysch', ''); store.set('mysch', o == d.mysch ? '' : d.mysch); toast(o == d.mysch ? '우리 아이 학교를 지웠습니다' : '이 기기에 저장했습니다. 아침 브리핑에도 나옵니다'); route(); }
   else if (d.lv) { store.set('lv', d.lv); route(); }
   else if (d.go) location.hash = d.go;
   else if (d.md || d.mk || d.mo || d.pd) { if (d.md) md = d.md; if (d.mk) mk = d.mk; if (d.mo) mOpen = !mOpen; if (d.pd) pd = d.pd; const y = scrollY; route(); scrollTo(0, y); }
@@ -1180,7 +1207,7 @@ document.addEventListener('click', e => {
   else if (d.kd) { kd = d.kd; const y = scrollY; route(); scrollTo(0, y); }
 });
 setTheme(document.documentElement.dataset.theme || 'dark');
-Promise.all(['sise', 'news', 'school', 'hoga', 'kinder', 'med', 'park', 'apply', 'transit', 'bus', 'play', 'walk', 'go', 'sport', 'map', 'pos', 'pop', 'wx', 'ev', 'lec', 'gov', 'today'].map(n => fetch(`data/${n}.json?d=${tdy()}`).then(r => r.ok ? r.json() : null).catch(() => null))).then(([s, n, sc, hg, kg, me, pk, ap, tt, bs, pl, wk, go, sp, mp, ps, pp, wx, ev, lec, gov, today]) => { D = {map: mp, pos: ps, pop: pp, wx, ev, lec, gov, today, sise: s, news: n, school: sc, hoga: hg, kinder: kg, med: me, park: pk, apply: ap, transit: tt, bus: bs, play: pl, walk: wk, go, sport: sp}; s.cx.forEach(c => BY[c.id] = c); saved.forEach(id => { if (!seen[id] && BY[id]) markSeen(id); }); if (!DONGS().includes(my)) my = '산울동'; route(); })
+Promise.all(['sise', 'news', 'school', 'hoga', 'kinder', 'med', 'park', 'apply', 'transit', 'bus', 'play', 'walk', 'go', 'sport', 'map', 'pos', 'pop', 'wx', 'ev', 'lec', 'gov', 'today', ...(EDU ? ['edu'] : [])].map(n => fetch(`data/${n}.json?d=${tdy()}`).then(r => r.ok ? r.json() : null).catch(() => null))).then(([s, n, sc, hg, kg, me, pk, ap, tt, bs, pl, wk, go, sp, mp, ps, pp, wx, ev, lec, gov, today, edu]) => { D = {edu, map: mp, pos: ps, pop: pp, wx, ev, lec, gov, today, sise: s, news: n, school: sc, hoga: hg, kinder: kg, med: me, park: pk, apply: ap, transit: tt, bus: bs, play: pl, walk: wk, go, sport: sp}; s.cx.forEach(c => BY[c.id] = c); saved.forEach(id => { if (!seen[id] && BY[id]) markSeen(id); }); if (!DONGS().includes(my)) my = '산울동'; route(); })
   .catch(() => $('#v').innerHTML = '<div class="wrap page"><p>자료를 불러오지 못했습니다. 화면을 새로 열어 주세요.</p></div>');
 </script>
 </body></html>
