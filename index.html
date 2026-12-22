@@ -414,7 +414,7 @@ function town() {
 const PGLINK = true;
 const pgLink = (path, t, sub) => { if (!PGLINK) return ''; const here = /(^|\.)github\.io$|^localhost$/.test(location.hostname); return `<div class="list" style="margin-bottom:16px"><a class="row" href="${here ? '' : 'https://yoosunmo.github.io/ysm/'}${path}"${here ? '' : ' target="_blank" rel="noopener"'}><span><b>${t}</b><small>${sub}</small></span><span class="r">›</span></a></div>`; };
 // 임신·출산·육아 지원 페이지(baby/)로 가는 한 줄: 12/22 준비, 대표님 공개 확인 뒤 BABY = true (깃허브_올리기.py BABY_PAGES 도 함께)
-const BABY = false;
+const BABY = true;
 const babyLink = () => BABY ? pgLink('baby/', '임신·출산·육아 지원 모음', '세종시와 정부 지원금, 2027년에 바뀌는 내용') : '';
 // 학교별 학생 수(학교알리미 4월 1일 기준)·급식(나이스 점심 7일치): 12/22 준비, 대표님 공개 확인 뒤 EDU = true (깃허브_올리기.py EDU_DATA 도 함께)
 const EDU = true;
