@@ -188,7 +188,9 @@ const aptRow = c => { const e = main(c), hb = HG(c.id)?.b?.[e.a]; return `<a cla
 const tdy = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; };
 const pct = (a, b) => Math.round((a - b) / b * 1000) / 10;
 const isNight = x => x.t.slice(0, 5).some(t => t[1] && t[1] >= '2000');
-const isWkd = x => !!(x.t[5]?.[0] || x.t[6]?.[0]);
+// WKDFIX: 신고 시간은 있어도 안내문에 토·일 휴무라고 적힌 곳(med.json r, 병원페이지.py rest 규칙)은 주말 배지를 붙이지 않는다. 공개 확인 뒤 true
+const WKDFIX = false;
+const isWkd = x => [5, 6].some(i => x.t[i]?.[0] && !(WKDFIX && x.r?.includes(i)));
 const medBadge = x => `${isNight(x) ? '<span class="bd">야간</span>' : ''}${isWkd(x) ? '<span class="bd wk">주말</span>' : ''}`;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.k); toast.k = setTimeout(() => t.style.display = 'none', 2600); }
 function setTheme(t) { document.documentElement.dataset.theme = t; store.set('theme', t); $('#tc').content = t == 'dark' ? '#101012' : '#FFFFFF'; $('#thm').innerHTML = t == 'dark' ? icon('M12 3v2 M12 19v2 M5 5l1.5 1.5 M17.5 17.5 19 19 M3 12h2 M19 12h2 M5 19l1.5-1.5 M17.5 6.5 19 5 M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 18) : icon('M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', 18); $('#thm').setAttribute('aria-label', t == 'dark' ? '라이트 모드로' : '다크 모드로'); }
@@ -327,7 +329,7 @@ function realty() {
   const tr = dg.reduce((s, x) => s + (x[2]?.[1] || 0), 0);
   return `<div class="wrap page">${crumb([['부동산']])}${ph('c1', '부동산', '세종 아파트 실제 계약 금액과 지금 내놓은 값(호가)을 나란히 봅니다. 호가는 매물 하나하나가 아니라 단지·타입별 범위로만 보여 줍니다.', `<div class="kpis"><div class="kpi"><small>시세를 보는 단지</small><b class="num">${D.sise.cx.length}곳</b></div><div class="kpi"><small>84㎡대 매매 (동 합계)</small><b class="num">${tr}건</b></div><div class="kpi"><small>호가를 보는 단지</small><b class="num">${Object.keys(D.hoga.cx).length}곳</b></div><div class="kpi"><small>실거래 기준일</small><b class="num">${ymd(D.sise.asof)}</b></div></div>`)}
   <div class="input" style="max-width:560px"><input id="aq" placeholder="아파트 이름으로 찾기" aria-label="아파트 이름으로 찾기"></div><div id="ahit" class="list" style="margin-top:10px"></div>
-  <div class="list" style="margin-top:14px;max-width:560px"><a class="row" href="sise/"><span><b>세종 아파트 시세판</b><small>큰 글씨로 단지별 실거래 · 예산으로 찾기 · 단지 비교</small></span><span class="r"><b>열기 ›</b></span></a></div>
+  <div class="list" style="margin-top:14px;max-width:560px"><a class="row" href="sise/index.html"><span><b>세종 아파트 시세판</b><small>큰 글씨로 단지별 실거래 · 예산으로 찾기 · 단지 비교</small></span><span class="r"><b>열기 ›</b></span></a></div>
   <div class="sec"><h2>동별 84㎡대 시세</h2><p class="eyebrow">줄을 누르면 그 동 단지가 나옵니다 · 매매 중간값이 높은 순</p>
   <div class="tw"><table class="num"><thead><tr><th>동</th><th class="n">매매 중간값</th><th class="n">매매 건수</th><th class="n">전세 중간값</th><th class="n">전세 건수</th></tr></thead><tbody>${dg.map(x => `<tr style="cursor:pointer" data-go="#/동/${h(x[0])}"><td><b>${h(x[0])}</b></td><td class="n">${x[2] ? won(x[2][0]) : '–'}</td><td class="n">${x[2] ? `${x[2][1]}건 <small style="color:var(--mut)">${P[x[2][2]]}</small>` : '–'}</td><td class="n">${x[3] ? won(x[3][0]) : '–'}</td><td class="n">${x[3] ? `${x[3][1]}건 <small style="color:var(--mut)">${P[x[3][2]]}</small>` : '–'}</td></tr>`).join('')}</tbody></table></div>
   <p class="src">${srcSise()} · 거래가 적은 동은 기간을 6개월·1년으로 넓혀 셌습니다(표에 기간 표시).</p></div>
