@@ -347,7 +347,7 @@ function info(i, e) {
   if (!i) return '';
   const a = e.ar ? e.ar[0] : e.a, f = k => Math.round(i.fee[k] * a / 10000), R = [];
   if (i.hh) R.push(['세대수', i.hh.toLocaleString() + '세대']);
-  if (i.e) R.push(['배정 초등학교', i.e.map(h).join(', ') + (i.ew ? ` · 걸어서 ${i.ew[1]}분` : '')]);
+  if (i.e) R.push(['배정 초등학교', i.e.map(n => h(n) + (i.es?.[n] ? `(${h(i.es[n])})` : '')).join(', ') + (i.ew ? ` · 걸어서 ${i.ew[1]}분` : '')]);
   if (i.car?.length) R.push(['차로', i.car.map(x => `${h(x[0])} ${x[1]}분`).join(' · ') + ' (안 막힐 때)']);
   if (i.brt) R.push(['가까운 BRT 정류장', `${h(i.brt[0])} ${i.brt[1].toLocaleString()}m`]);
   if (i.fee) R.push(['관리비 어림', `겨울 ${f(0)}만원 · 여름 ${f(1)}만원 (전용 ${a}㎡${i.ht == '개별난방' ? ', 가스요금 따로' : ''})`]);
