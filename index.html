@@ -189,7 +189,7 @@ const tdy = () => { const n = new Date(); return `${n.getFullYear()}-${String(n.
 const pct = (a, b) => Math.round((a - b) / b * 1000) / 10;
 const isNight = x => x.t.slice(0, 5).some(t => t[1] && t[1] >= '2000');
 // WKDFIX: 신고 시간은 있어도 안내문에 토·일 휴무라고 적힌 곳(med.json r, 병원페이지.py rest 규칙)은 주말 배지를 붙이지 않는다. 공개 확인 뒤 true
-const WKDFIX = false;
+const WKDFIX = true;
 const isWkd = x => [5, 6].some(i => x.t[i]?.[0] && !(WKDFIX && x.r?.includes(i)));
 const medBadge = x => `${isNight(x) ? '<span class="bd">야간</span>' : ''}${isWkd(x) ? '<span class="bd wk">주말</span>' : ''}`;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.k); toast.k = setTimeout(() => t.style.display = 'none', 2600); }
@@ -410,9 +410,12 @@ function apt(id) {
 function town() {
   return `<div class="wrap page">${crumb([['동네']])}${ph('c4', '동네', '이사 오기 전에 알고 싶은 것: 사람, 학교, 동네 시설.')}<div class="bento" style="grid-auto-rows:140px">${[['지도', '세종 지도 · 내 장소 표시', 'c3'], ['아이', '유치원 정원·운영 시간·연락처', 'c6'], ['학교', '배정 학교와 단지', 'c4'], ['병원', '병원·약국 연락처·운영 시간', 'c5'], ['공원', '동네 공원과 걷기 좋은 길', 'c4'], ['가볼', '세종 관광지·문화시설·체험', 'c7'], ['운동', '테니스·풋살·축구장 요금·예약', 'c2'], ['인구', '동별 인구와 변화', 'c3'], ['센터', '복합커뮤니티센터 강좌·시설', 'c4']].map(([k, s, c]) => `<a class="tile t-w" href="#/${k}" style="background:var(--${c})">${AR}<h3>${k == '센터' ? '복합커뮤니티센터' : k == '아이' ? '아이 키우기' : k == '병원' ? '병원·약국' : k == '공원' ? '공원·산책길' : k == '가볼' ? '가볼 곳' : k == '운동' ? '운동 시설' : k}</h3><small>${s}</small></a>`).join('')}</div></div>`;
 }
+// 검색용 모음 페이지(med/, aca/)로 가는 한 줄(12/22 준비): 대표님 공개 확인 뒤 PGLINK = true. 깃허브 주소가 아닌 곳(클로드 주소)에는 그 페이지가 없어 전체 주소로 새 창에 연다
+const PGLINK = true;
+const pgLink = (path, t, sub) => { if (!PGLINK) return ''; const here = /(^|\.)github\.io$|^localhost$/.test(location.hostname); return `<div class="list" style="margin-bottom:16px"><a class="row" href="${here ? '' : 'https://yoosunmo.github.io/ysm/'}${path}"${here ? '' : ' target="_blank" rel="noopener"'}><span><b>${t}</b><small>${sub}</small></span><span class="r">›</span></a></div>`; };
 function school() {
   const S = Object.entries(D.school.sc), lv = store.get('lv', '초'), L = S.filter(([, v]) => v.lv == lv).sort((a, b) => b[1].cx.length - a[1].cx.length);
-  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['학교']])}${ph('c4', '학교', '세종 아파트 단지마다 배정되는 학교를 학교 쪽에서 거꾸로 봅니다.')}
+  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['학교']])}${ph('c4', '학교', '세종 아파트 단지마다 배정되는 학교를 학교 쪽에서 거꾸로 봅니다.')}${pgLink('aca/', '학원·교습소 찾기', '과목·동별 주소와 신고된 수강료')}
   <div class="chips" style="margin-bottom:16px">${['초', '중', '고'].map(x => `<button class="chip ${x == lv ? 'on' : ''}" data-lv="${x}">${x}등학교</button>`).join('')}</div>
   <div class="list">${L.map(([n, v]) => `<details class="row" style="display:block"><summary style="display:flex;justify-content:space-between;gap:12px;cursor:pointer;list-style:none"><span><b>${h(n)}</b><small>${h(v.zone)}</small></span><span class="r num"><b>${v.cx.length}개 단지</b><small>${lv == '초' ? '배정' : '가장 가까운 학교로 셈'}</small></span></summary><div style="margin-top:12px;display:grid;gap:4px">${v.cx.sort((a, b) => a[1] - b[1]).map(([id, m]) => BY[id] ? `<a href="#/단지/${h(id)}" style="display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)"><span>${h(BY[id].n)} <small style="color:var(--mut)">${h(BY[id].d)}</small></span><span class="num" style="color:var(--mut)">${m.toLocaleString()}m</span></a>` : '').join('')}</div></details>`).join('')}</div>
   <p class="src">통학구역·학군: 세종시교육청 학구도(학교교통 자료 ${h(D.school.asof)} 조회) · 거리는 단지에서 학교까지 직선거리 어림.</p>
@@ -455,7 +458,7 @@ function hosp() {
   const none = !A.some(x => x.d == cur) && DC[cur], km = x => Math.hypot((x.lo - DC[cur][1]) * 89.6, (x.la - DC[cur][0]) * 111.0);
   if (none) { L = flt(A.filter(x => x.la && (mk == '전체' || x.k == mk))); L = L.sort((a, b) => km(a) - km(b)).slice(0, 10); }
   const today = (new Date().getDay() + 6) % 7;
-  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['병원·약국']])}${ph('c5', '병원·약국', '동네 병원과 약국의 전화, 요일별 운영 시간, 지금 문 연 곳.')}
+  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['병원·약국']])}${ph('c5', '병원·약국', '동네 병원과 약국의 전화, 요일별 운영 시간, 지금 문 연 곳.')}${pgLink('med/', '동별로 모아 보기', '소아과·약국·밤과 일요일에 여는 곳')}
   ${dongChips(none ? [...A, {d: cur}] : A, cur, 'md').replace(`data-md="${h(cur)}">${h(cur)} 1<`, `data-md="${h(cur)}">${h(cur)} 0<`)}<div class="chips" style="margin-bottom:12px">${kinds.map(k => `<button class="chip ${k == mk ? 'on' : ''}" data-mk="${h(k)}">${h(k)}</button>`).join('')}</div><div class="chips" style="margin-bottom:12px"><button class="chip ${mOpen ? 'on' : ''}" data-mo="1">지금 진료 중인 곳만</button><button class="chip ${mNight ? 'on' : ''}" data-mn="1">야간 진료 (평일 20시 이후)</button><button class="chip ${mWkd ? 'on' : ''}" data-mw="1">주말 진료</button></div>
   ${none ? `<div class="note" style="margin-bottom:12px">${h(cur)} 주소로 신고된 병원·약국이 아직 없습니다(아래 자료 기준). ${h(cur)}에서 가까운 곳 ${L.length}곳을 거리순으로 보여 드립니다.</div>` : ''}
   <p class="eyebrow" style="margin-bottom:12px">${none ? h(cur) + ' 근처' : h(cur)} · ${L.length}곳${mOpen ? ' · 지금 시각 기준' : ''}</p>
