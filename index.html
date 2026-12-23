@@ -1298,6 +1298,15 @@ if (FIND) {
 }
 
 // ───── 길 찾기
+// 글자를 치는 동안 입력 칸은 그대로 두고 그 아래 결과만 바꾼다. 칸까지 다시 그리면 한글 조합이 끊겨 'ㅁㅣㅇㅛㅇ'처럼 풀린다(12/23 대표님 지적)
+function typeIn(id, page, set) {
+  const el = $('#' + id); if (!el) return;
+  el.oninput = () => {
+    set(el.value.replace(/[ㄱ-ㅎㅏ-ㅣ]+$/, ''));   // 아직 덜 친 끝 글자(ㅁ)는 빼고 찾는다
+    const t = document.createElement('div'); t.innerHTML = page(); let a = el, b = t.querySelector('#' + id); if (!b) return;
+    for (const v = $('#v'); a != v && b != t; a = a.parentNode, b = b.parentNode) { while (a.nextSibling) a.nextSibling.remove(); while (b.nextSibling) a.parentNode.append(b.nextSibling); }
+  };
+}
 function route() {
   const p = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/'), k = p[0] || '', v = p.slice(1).join('/');
   const R = {'': home, 맛집: food, 브리핑: brief, 광고안내: adinfo, 부동산: realty, 동네: town, 학교: school, 아이: kids, 병원: hosp, 공원: park, 가볼: goPage, 운동: sport, 인구: popPage, 가게: shopPage, 행사: evPage, 센터: centerPage, 시청: govPage, 지도: mapPage, 청약: apply, 소식: news, 교통: transit, 전체: all, 저장: savedPage, 출처: sources};
@@ -1311,9 +1320,9 @@ function route() {
   document.querySelectorAll('.dchips').forEach(w => { const o = w.querySelector('.on'); if (o) w.scrollLeft = o.offsetLeft - w.offsetLeft - 40; });
   const bt = $('#bt'), bdg = $('#bdg'); if (bt) { const sv = () => { const B = store.get('brief', {t: '07:00', d: my, on: {날씨: true, 급식: false, '청약 마감': true, 행사: false}}); B.t = bt.value; B.d = bdg.value; store.set('brief', B); toast('이 기기에 저장했습니다'); }; bt.onchange = sv; bdg.onchange = sv; }
   const aq = $('#aq'); if (aq) aq.oninput = () => { const q = aq.value.replace(/\s/g, ''); $('#ahit').innerHTML = q ? D.sise.cx.filter(c => (c.d + c.n).replace(/\s/g, '').includes(q)).sort((a, b) => deals(b) - deals(a)).slice(0, 12).map(aptRow).join('') || '<p>찾는 아파트가 없습니다.</p>' : ''; };
-  const gvqI = $('#gvq'); if (gvqI) gvqI.oninput = () => { gvq = gvqI.value; gvn = 40; const y = scrollY, pos = gvqI.selectionStart; route(); scrollTo(0, y); const n2 = $('#gvq'); n2.focus(); n2.setSelectionRange(pos, pos); };
-  const lcqI = $('#lcq'); if (lcqI) lcqI.oninput = () => { lcq = lcqI.value; const y = scrollY, pos = lcqI.selectionStart; route(); scrollTo(0, y); const n2 = $('#lcq'); n2.focus(); n2.setSelectionRange(pos, pos); };
-  const shqI = $('#shq'); if (shqI) shqI.oninput = () => { shq = shqI.value; shn = 60; const y = scrollY, pos = shqI.selectionStart; route(); scrollTo(0, y); const n2 = $('#shq'); n2.focus(); n2.setSelectionRange(pos, pos); };
+  typeIn('gvq', R[k], q => { gvq = q; gvn = 40; });
+  typeIn('lcq', R[k], q => { lcq = q; });
+  typeIn('shq', R[k], q => { shq = q; shn = 60; });
   const bq = $('#bq'); if (bq) bq.oninput = () => { $('#bhit').innerHTML = busList(bq.value, $('[data-bd].on')?.dataset.bd); };
   if (k == '교통' && window.TR) $('#tr').innerHTML = window.TR();
   if (k == '') { homeDots(); dongPager(); }
