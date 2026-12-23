@@ -428,6 +428,8 @@ const passLink = () => PASS ? pgLink('pass/', '이응패스 종료, 모두의카
 const TIME = true;
 // 복컴 강좌 페이지(lec/): 12/23 준비, 대표님 공개 확인 뒤 LEC = true (깃허브_올리기.py LEC_PAGES 도 함께). 추첨하는 동이 있어 '정원 참' 대신 '모집 중'으로 보인다
 const LEC = true;
+// 수영장·빙상장 페이지(swim/): 12/23 준비, 대표님 공개 확인 뒤 SWIM = true (깃허브_올리기.py SWIM_PAGES 도 함께). 시험은 주소에 ?swim=1
+const SWIM = true;
 const LOTON = LEC && new Date(Date.now() + 324e5).toISOString().slice(0, 10) <= '2027-01-20', lot = x => LOTON && (x.d == '대평동' || x.d == '종촌동');   // 2027 상반기 공고로 추첨이 확인된 동
 const timeLink = () => TIME ? pgLink('time/', '오는 차·내일 차 시간표', '오송역·조치원역 열차, 세종 고속버스 첫차와 막차') : '';
 // 학교별 학생 수(학교알리미 4월 1일 기준)·급식(나이스 점심 7일치): 12/22 준비, 대표님 공개 확인 뒤 EDU = true (깃허브_올리기.py EDU_DATA 도 함께)
@@ -547,7 +549,8 @@ function sport() {
   <table style="margin-top:6px"><tbody>${S.dc.map(([a, b]) => `<tr><td>${h(a)}</td><td class="n">${h(b)}</td></tr>`).join('')}</tbody></table>
   <p class="src">${h(S.fee_src)} · ${h(S.fee_asof).replace(/-/g, '.')} 확인 · 야간 조명은 시간당 전용 이용료의 30% 추가 · 체육 행사가 아닌 행사는 요금이 더 높음 · 시설마다 다를 수 있어 예약 화면 금액이 우선.</p></div>
   <div class="sec"><h2>그 밖의 운동 시설</h2><div class="list" style="margin-top:14px">
-   <div class="row"><span><b>보람수영장 · 조치원수영장</b><small>세종시설관리공단 운영, 공단 예약 누리집에서 신청. <a href="https://onestop.sjfmc.or.kr/" ${OUT}>공단 예약 ↗</a></small></span></div>
+   ${SWIM ? `<a class="row" href="swim/"><span><b>수영장 자유수영 시간</b><small>공공 수영장 여섯 곳의 날짜별 시간, 요금, 쉬는 날</small></span><i>→</i></a>
+   <a class="row" href="swim/ice/"><span><b>반다비빙상장 스케이트 시간</b><small>날짜별 자유 스케이팅 시간과 요금</small></span><i>→</i></a>` : `<div class="row"><span><b>보람수영장 · 조치원수영장</b><small>세종시설관리공단 운영, 공단 예약 누리집에서 신청. <a href="https://onestop.sjfmc.or.kr/" ${OUT}>공단 예약 ↗</a></small></span></div>`}
    <div class="row"><span><b>정부세종청사 체육관</b><small>따로 운영. <a href="https://www.sjcs-sporex.co.kr/" ${OUT}>누리집 ↗</a></small></span></div>
    <div class="row"><span><b>장애인형 국민체육센터</b><small><a href="https://www2.sejong.go.kr/sports/disorder/center" ${OUT}>누리집 ↗</a></small></span></div>
   </div></div></div>`;
@@ -1128,7 +1131,7 @@ const LIFE = [
  [/어린이집/, '어린이집 현황', '세종시청에서 동·유형별로 찾기, 입소대기 신청은 아이사랑', SJ + 'prog/daycareCenter/life/sub03_0101/list.do'],
  [/주차/, '공영주차장', '위치·주차 칸 수·요금 · 세종시청 안내', SJ + 'life/sub02_0503.do'],
  [/도서관|책빌/, '세종시립도서관', '도서관별 안내와 책 찾기 · 도서관 누리집', 'https://lib.sejong.go.kr/'],
- [/수영/, '보람수영장·조치원수영장', '세종시설관리공단 예약 누리집에서 신청', 'https://onestop.sjfmc.or.kr/'],
+ ...(SWIM ? [[/수영|아쿠아/, '수영장 자유수영 시간', '오늘·주말·공휴일에 여는 곳과 요금', '@swim/'], [/스케이트|스케이팅|빙상|아이스링크/, '반다비빙상장 스케이트 시간', '날짜별 자유 스케이팅 시간과 요금', '@swim/ice/']] : [[/수영/, '보람수영장·조치원수영장', '세종시설관리공단 예약 누리집에서 신청', 'https://onestop.sjfmc.or.kr/']]),
  [/예약|대관|체육관|테니스장|풋살장/, '세종시 통합예약', '체육시설·복컴 강의실 대관', 'https://onestop.sejong.go.kr/'],
  [/전입|이사/, '전입신고', '전입한 날부터 14일 안에 · 세종시청 안내', SJ + 'life/sub01_010101.do'],
  [/전학/, '전학 절차', '세종시청 안내', SJ + 'life/sub01_010102.do'],
