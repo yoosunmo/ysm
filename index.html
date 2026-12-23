@@ -424,6 +424,9 @@ const babyLink = () => BABY ? pgLink('baby/', '임신·출산·육아 지원 모
 // 이응패스 종료·모두의카드 페이지(pass/)로 가는 한 줄: 12/23 준비, 대표님 공개 확인 뒤 PASS = true (깃허브_올리기.py PASS_PAGES 도 함께)
 const PASS = true;
 const passLink = () => PASS ? pgLink('pass/', '이응패스 종료, 모두의카드 등록 방법', '환급은 2026.12.31 이용분까지 · 등록 순서와 환급액') : '';
+// 열차·고속버스 시간표 페이지(time/)로 가는 한 줄: 12/23 준비, 대표님 공개 확인 뒤 TIME = true (깃허브_올리기.py TIME_PAGES 도 함께)
+const TIME = true;
+const timeLink = () => TIME ? pgLink('time/', '오는 차·내일 차 시간표', '오송역·조치원역 열차, 세종 고속버스 첫차와 막차') : '';
 // 학교별 학생 수(학교알리미 4월 1일 기준)·급식(나이스 점심 7일치): 12/22 준비, 대표님 공개 확인 뒤 EDU = true (깃허브_올리기.py EDU_DATA 도 함께)
 // 학교별 페이지(sch/) 링크와 '배정' 문구 고침(12/22 준비): 대표님 공개 확인 뒤 SCH = true, 깃허브_올리기.py SCH_PAGES 와 같이 켠다. 중·고등은 단지마다 정해진 학교가 아니다
 const SCH = true;
@@ -881,7 +884,7 @@ function ttBlock(key, title, sub) {
   <div class="chips" style="margin:14px 0 8px">${froms.map(x => `<button class="chip ${x == f ? 'on' : ''}" data-tk="${key}|f|${h(x)}">${h(x)} 출발</button>`).join('')}</div>
   ${STOPNOTE[f] ? `<p class="note" style="margin-bottom:8px">${h(f)}: ${h(STOPNOTE[f])}</p>` : ''}
   <div class="chips" style="margin-bottom:12px">${tos.map(x => `<button class="chip ${x == t ? 'on' : ''}" data-tk="${key}|t|${h(x)}">→ ${h(x)}</button>`).join('')}</div>
-  <p class="num" style="margin-bottom:10px">${h(f)} → ${h(t)} · ${R.d ? `${h(R.d).replace(/-/g, '.')} 시간표(새 자료를 받지 못함) · ` : ''}하루 ${R.L.length}회${nx >= 0 ? ` · 다음 차 <b>${R.L[nx][0]}</b>` : ' · 오늘 남은 차 없음'}</p>
+  <p class="num" style="margin-bottom:10px">${h(f)} → ${h(t)} · ${R.d ? `${h(R.d).replace(/-/g, '.')} 시간표(새 자료를 받지 못함) · ` : ''}하루 ${R.L.length}회${nx >= 0 ? ` · 다음 차 <b>${R.L[nx][0]}</b>` : (TIME && key != 'sub' ? ' · 오늘 남은 차 없음(자정 지나 떠나는 차는 맨 위 시간표에서 확인하세요)' : ' · 오늘 남은 차 없음')}</p>
   <div class="num" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">${R.L.map((x, i) => `<div style="padding:8px 10px;border-radius:10px;background:${i == nx ? 'var(--c7)' : 'var(--card)'};${x[0] < now ? 'opacity:.45' : ''}"><b>${x[0]}</b>${x[1] > x[0] ? ` <small style="color:var(--mut)">→ ${x[1]}</small>` : ''}<br><small style="color:var(--mut)">${h(x[2])}${x[3] ? ' · ' + x[3].toLocaleString() + '원' : ''}</small></div>`).join('')}</div></div>`;
 }
 let bd = null;
@@ -906,11 +909,11 @@ function busBlock() {
 }
 function transit() {
   const T = D.transit, L = [['버스 도착 예정 시간(실시간)', '세종 버스정보시스템(BIS)에서 바로 봅니다.', 'https://bis.sejong.go.kr', '세종 BIS 열기'], ['열차 예매', '코레일(KTX·ITX·무궁화)', 'https://www.letskorail.com', '코레일'], ['고속버스 예매', '세종터미널·정부세종청사·세종2청사', 'https://www.kobus.co.kr', '고속버스'], ['시외버스 예매', '세종시·조치원', 'https://txbus.t-money.co.kr', '시외버스']];
-  return `<div class="wrap page">${crumb([['교통']])}${ph('c7', '교통', '오송역·조치원역 열차, 세종 고속·시외버스 오늘 시간표와 동네 버스 정류장. 지난 차는 흐리게, 다음 차는 색으로.')}${passLink()}
+  return `<div class="wrap page">${crumb([['교통']])}${ph('c7', '교통', '오송역·조치원역 열차, 세종 고속·시외버스 오늘 시간표와 동네 버스 정류장. 지난 차는 흐리게, 다음 차는 색으로.')}${passLink()}${timeLink()}
   ${ttBlock('train', '열차', '오송역(KTX)·조치원역(ITX·무궁화) 출발')}
   ${ttBlock('exp', '고속버스', '세종 출발 고속버스. 오늘 나온 노선만 보입니다.')}
   ${ttBlock('sub', '시외버스', '세종 출발 시외버스. 오늘 나온 노선만 보입니다.')}
-  <p class="src">${h(T.src)} · ${h(T.asof).replace(/-/g, '.')} 운행 기준(그날 시간표, 매일 바뀔 수 있음) · 요금은 어른 기준 · SRT(수서행)는 이 자료에 없어 SR 누리집에서 확인 · 표를 사기 전에 예매처에서 다시 확인.</p>
+  <p class="src">${h(T.src)} · ${h(T.asof).replace(/-/g, '.')} 운행 기준(그날 시간표, 매일 바뀔 수 있음) · 요금은 어른 기준 · ${T.train.some(x => x.to == '수서') ? '고속버스 프리미엄 요금은 예매처에서 확인' : 'SRT(수서행)는 이 자료에 없어 SR 누리집에서 확인'} · 표를 사기 전에 예매처에서 다시 확인.</p>
   ${busBlock()}
   <div class="sec"><h2>바로가기</h2><div class="list" style="margin-top:14px">${L.map(([t, s, u, b]) => `<div class="row"><span><b>${t}</b><small>${s}</small></span><a class="btn ghost" style="flex:none" href="${u}" target="_blank" rel="noopener">${b} ↗</a></div>`).join('')}</div></div>
   <div class="sec"><h2>넣은 것과 뺀 것</h2><div class="tw" style="margin-top:14px"><table><thead><tr><th>항목</th><th>판단</th><th>이유</th></tr></thead><tbody>
@@ -1109,6 +1112,7 @@ const FIND = true;
 const SJ = 'https://www.sejong.go.kr/', PGB = () => /(^|\.)github\.io$|^localhost$/.test(location.hostname) ? '' : 'https://yoosunmo.github.io/ysm/';
 // [찾는 말, 제목, 설명, 주소]. 설명은 그 안내 화면에 적힌 내용만(12/23 확인)
 const LIFE = [
+ ...(TIME ? [[/시간표|첫차|막차|기차|열차|ktx|srt|오송역|조치원역|수서|고속버스|서울가는|터미널/, '열차·고속버스 시간표', '오송역·조치원역·세종터미널, 가는 차와 오는 차', '@time/']] : []),
  [/여권/, '여권 발급', '준비물·수수료·온라인 재발급 · 세종시청 안내', SJ + 'life/sub01_010109.do'],
  [/이응패스|이응카드|모두의카드|k패스|k-패스|교통비/, '이응패스 → 모두의카드 전환', PASS ? '환급은 2026.12.31 이용분까지 · 등록 순서와 환급액' : '이응패스 환급은 2026.12.31 이용분까지 · 세종시청 안내', PASS ? '@pass/' : SJ + 'life/sub02_0909.do'],
  [/쓰레기|크린넷|음식물/, '자동크린넷 안내', '생활쓰레기를 지하관로로 모으는 시설 · 세종시청 안내', SJ + 'recycle/sub05_0301.do'],
