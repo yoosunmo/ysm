@@ -430,6 +430,8 @@ const TIME = true;
 const LEC = true;
 // 수영장·빙상장 페이지(swim/): 12/23 준비, 대표님 공개 확인 뒤 SWIM = true (깃허브_올리기.py SWIM_PAGES 도 함께). 시험은 주소에 ?swim=1
 const SWIM = true;
+// 도서관 여는 시간(book/): 12/23 준비, 대표님 공개 확인 뒤 BOOK = true (깃허브_올리기.py BOOK_PAGES 도 함께). 시험은 주소에 ?book=1
+const BOOK = true;
 const LOTON = LEC && new Date(Date.now() + 324e5).toISOString().slice(0, 10) <= '2027-01-20', lot = x => LOTON && (x.d == '대평동' || x.d == '종촌동');   // 2027 상반기 공고로 추첨이 확인된 동
 const timeLink = () => TIME ? pgLink('time/', '오는 차·내일 차 시간표', '오송역·조치원역 열차, 세종 고속버스 첫차와 막차') : '';
 // 학교별 학생 수(학교알리미 4월 1일 기준)·급식(나이스 점심 7일치): 12/22 준비, 대표님 공개 확인 뒤 EDU = true (깃허브_올리기.py EDU_DATA 도 함께)
@@ -696,7 +698,7 @@ function centerPage() {
   const cur = lcd && DS.includes(lcd) ? lcd : my, A = L.k.filter(x => x.d == cur), q = lcq.replace(/\s/g, '');
   const F = A.filter(x => (lcs == '전체' || x.st == lcs) && (!q || x.n.replace(/\s/g, '').includes(q))).sort((a, b) => LCO.indexOf(a.st) - LCO.indexOf(b.st) || a.n.localeCompare(b.n));
   const open = L.k.filter(x => x.st == '모집 중' && (lot(x) || !(x.ap && x.ap[0] >= x.ap[1])) && x.d != cur);
-  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['복합커뮤니티센터']])}${ph('c4', '복합커뮤니티센터', '동마다 있는 복합커뮤니티센터(복컴)의 주민자치 강좌를 찾고, 신청 화면으로 바로 갑니다.')}${LEC ? pgLink('lec/', '동별 접수 일정과 신청 방법', '언제 접수하는지, 추첨인지, 저녁·주말 강좌') : ''}
+  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['복합커뮤니티센터']])}${ph('c4', '복합커뮤니티센터', '동마다 있는 복합커뮤니티센터(복컴)의 주민자치 강좌를 찾고, 신청 화면으로 바로 갑니다.')}${LEC ? pgLink('lec/', '동별 접수 일정과 신청 방법', '언제 접수하는지, 추첨인지, 저녁·주말 강좌') : ''}${BOOK ? pgLink('book/', '도서관 여는 시간', '오늘·토요일·일요일에 여는 도서관') : ''}
   <div class="chips dchips" style="flex-wrap:nowrap;overflow-x:auto;margin-bottom:12px">${DS.map(d => `<button class="chip ${d == cur ? 'on' : ''}" data-lcd="${h(d)}">${h(d)}${c[d] ? ' ' + c[d] : ''}</button>`).join('')}</div>
   <div class="sec" style="margin-top:0"><h2>${h(cur)} 강좌 <small style="font-size:14px;color:var(--mut);font-weight:500">${A.length}개</small></h2>
   ${A.length ? `<div class="chips" style="margin:12px 0 8px">${['전체', ...LCO].map(k => `<button class="chip ${lcs == k ? 'on' : ''}" data-lcs="${k}">${k}${k == '전체' ? '' : ' ' + A.filter(x => x.st == k).length}</button>`).join('')}</div>
@@ -1130,6 +1132,7 @@ const LIFE = [
  [/출산|임신|임산부|산모|육아|양육|첫만남|아이맞이|산후|신생아/, '임신·출산·육아 지원 모음', '세종시와 정부 지원금, 2027년에 바뀌는 내용', '@baby/'],
  [/어린이집/, '어린이집 현황', '세종시청에서 동·유형별로 찾기, 입소대기 신청은 아이사랑', SJ + 'prog/daycareCenter/life/sub03_0101/list.do'],
  [/주차/, '공영주차장', '위치·주차 칸 수·요금 · 세종시청 안내', SJ + 'life/sub02_0503.do'],
+ ...(BOOK ? [[/도서관|책빌|열람실|독서실|책이음|상호대차/, '도서관 여는 시간', '오늘·토요일·일요일에 여는 도서관, 책 빌리는 방법', '@book/']] : []),
  [/도서관|책빌/, '세종시립도서관', '도서관별 안내와 책 찾기 · 도서관 누리집', 'https://lib.sejong.go.kr/'],
  ...(SWIM ? [[/수영|아쿠아/, '수영장 자유수영 시간', '오늘·주말·공휴일에 여는 곳과 요금', '@swim/'], [/스케이트|스케이팅|빙상|아이스링크/, '반다비빙상장 스케이트 시간', '날짜별 자유 스케이팅 시간과 요금', '@swim/ice/']] : [[/수영/, '보람수영장·조치원수영장', '세종시설관리공단 예약 누리집에서 신청', 'https://onestop.sjfmc.or.kr/']]),
  [/예약|대관|체육관|테니스장|풋살장/, '세종시 통합예약', '체육시설·복컴 강의실 대관', 'https://onestop.sejong.go.kr/'],
