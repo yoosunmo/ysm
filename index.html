@@ -549,8 +549,8 @@ function sport() {
   <table style="margin-top:6px"><tbody>${S.dc.map(([a, b]) => `<tr><td>${h(a)}</td><td class="n">${h(b)}</td></tr>`).join('')}</tbody></table>
   <p class="src">${h(S.fee_src)} · ${h(S.fee_asof).replace(/-/g, '.')} 확인 · 야간 조명은 시간당 전용 이용료의 30% 추가 · 체육 행사가 아닌 행사는 요금이 더 높음 · 시설마다 다를 수 있어 예약 화면 금액이 우선.</p></div>
   <div class="sec"><h2>그 밖의 운동 시설</h2><div class="list" style="margin-top:14px">
-   ${SWIM ? `<a class="row" href="swim/"><span><b>수영장 자유수영 시간</b><small>공공 수영장 여섯 곳의 날짜별 시간, 요금, 쉬는 날</small></span><i>→</i></a>
-   <a class="row" href="swim/ice/"><span><b>반다비빙상장 스케이트 시간</b><small>날짜별 자유 스케이팅 시간과 요금</small></span><i>→</i></a>` : `<div class="row"><span><b>보람수영장 · 조치원수영장</b><small>세종시설관리공단 운영, 공단 예약 누리집에서 신청. <a href="https://onestop.sjfmc.or.kr/" ${OUT}>공단 예약 ↗</a></small></span></div>`}
+   ${SWIM ? `<a class="row" href="${PGB()}swim/"><span><b>수영장 자유수영 시간</b><small>공공 수영장 여섯 곳의 날짜별 시간, 요금, 쉬는 날</small></span><i>→</i></a>
+   <a class="row" href="${PGB()}swim/ice/"><span><b>반다비빙상장 스케이트 시간</b><small>날짜별 자유 스케이팅 시간과 요금</small></span><i>→</i></a>` : `<div class="row"><span><b>보람수영장 · 조치원수영장</b><small>세종시설관리공단 운영, 공단 예약 누리집에서 신청. <a href="https://onestop.sjfmc.or.kr/" ${OUT}>공단 예약 ↗</a></small></span></div>`}
    <div class="row"><span><b>정부세종청사 체육관</b><small>따로 운영. <a href="https://www.sjcs-sporex.co.kr/" ${OUT}>누리집 ↗</a></small></span></div>
    <div class="row"><span><b>장애인형 국민체육센터</b><small><a href="https://www2.sejong.go.kr/sports/disorder/center" ${OUT}>누리집 ↗</a></small></span></div>
   </div></div></div>`;
