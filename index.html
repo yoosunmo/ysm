@@ -96,6 +96,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .skb input{width:100%;border:0;outline:0;background:none;padding:20px 22px;font-size:18px;border-bottom:1px solid var(--line)}
 .skr{max-height:60vh;overflow:auto;padding:8px}.skr h4{margin:12px 12px 6px;font-size:12px;color:var(--mut)}.skr a{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:10px}.skr a:hover,.skr a.f{background:var(--bg2)}.skr small{color:var(--mut)}
+.skr .s2{display:block;margin-top:2px;font-size:13px}.skr .go{flex:none;align-self:center;color:var(--mut);font-size:14px}.skm{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-radius:10px}.skm>span:first-child{min-width:0;overflow-wrap:anywhere}.skm small{display:block;margin-top:3px;font-size:13px}.skm .lk{display:flex;gap:6px;flex:none}.skr .skm .lk a{padding:10px 12px;border:1px solid var(--line);font-size:14px;font-weight:600}.skn{padding:4px 12px 8px;font-size:13px;color:var(--mut)}.skb2{display:block;margin:4px 12px 8px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}.skc{display:flex;flex-wrap:wrap;gap:8px;padding:4px 12px 8px}
 .enter{animation:up .6s cubic-bezier(.23,1,.32,1) both}.e2{animation-delay:.08s}.e3{animation-delay:.16s}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -219,14 +220,16 @@ function facts(d) {
 }
 function openBlock(d) {
   const N = nearOf([...(D.med?.h || []), ...(D.med?.p || [])].filter(openNow), d);
-  if (N) return `<div class="sec"><h2 style="font-size:22px">지금 열려 있는 병원·약국</h2><p class="eyebrow">${h(d)}에서 가까운 순 · 지금 시각 기준 · 직선거리 · 기관이 신고한 운영 시간</p><div class="oplist">${N.L.slice(0, 3).map(([x, k]) => `<a class="row" href="#/병원"><span><b>${h(x.n)}</b>${medBadge(x)}<small>${h(x.k)} · ${h(x.d)} · ${h(mTel(x.tel))}</small></span><span class="r num"><b>${dist(k)}</b><small>${x.k == '약국' ? '영업 중' : '진료 중'} ~${hm(x.t[(KST().getDay() + 6) % 7][1])}</small></span></a>`).join('')}</div><p style="margin-top:10px"><button class="btn ghost" data-mo2="1">지금 문 연 곳 모두 보기 →</button></p></div>`;
+  if (N) return `<div class="sec"><h2 style="font-size:22px">지금 열려 있는 병원·약국</h2><p class="eyebrow">${h(d)}에서 가까운 순 · 지금 시각 기준 · 직선거리 · 기관이 신고한 운영 시간</p><div class="oplist">${N.L.slice(0, 3).map(([x, k]) => `<a class="row" href="#/병원"><span><b>${h(x.n)}</b>${medBadge(x)}<small>${h(x.k)} · ${h(x.d)} · ${h(mTel(x.tel))}</small></span><span class="r num"><b>${dist(k)}</b><small>${x.k == '약국' ? '영업 중' : '진료 중'} ~${hm(x.t[DOW()][1])}</small></span></a>`).join('')}</div><p style="margin-top:10px"><button class="btn ghost" data-mo2="1">지금 문 연 곳 모두 보기 →</button></p></div>`;
   const A = [...(D.med?.h || []), ...(D.med?.p || [])].filter(x => x.d == d), O = A.filter(openNow);
   if (!A.length) return `<div class="sec"><h2 style="font-size:22px">지금 열려 있는 병원·약국</h2><div class="note" style="margin-top:12px">${h(d)} 안에는 신고된 병원·약국이 없어요. <a href="#/병원" style="text-decoration:underline;color:var(--ink)">가까운 곳 보기 →</a></div></div>`;
-  return `<div class="sec"><h2 style="font-size:22px">지금 열려 있는 병원·약국</h2><p class="eyebrow">${h(d)} · 지금 시각 기준 ${O.length}곳 · 기관이 신고한 운영 시간</p><div class="oplist">${O.slice(0, 3).map(x => `<a class="row" href="#/병원"><span><b>${h(x.n)}</b>${medBadge(x)}<small>${h(x.k)} · ${h(mTel(x.tel))}</small></span><span class="r num"><b>${x.k == '약국' ? '영업 중' : '진료 중'}</b><small>~${hm(x.t[(KST().getDay() + 6) % 7][1])}</small></span></a>`).join('') || '<p class="note">지금 문 연 곳이 없어요. 야간·주말 진료 배지를 보고 다른 곳을 찾아보세요.</p>'}</div><p style="margin-top:10px"><button class="btn ghost" data-mo2="1">${h(d)} 지금 문 연 곳 모두 보기 →</button></p></div>`;
+  return `<div class="sec"><h2 style="font-size:22px">지금 열려 있는 병원·약국</h2><p class="eyebrow">${h(d)} · 지금 시각 기준 ${O.length}곳 · 기관이 신고한 운영 시간</p><div class="oplist">${O.slice(0, 3).map(x => `<a class="row" href="#/병원"><span><b>${h(x.n)}</b>${medBadge(x)}<small>${h(x.k)} · ${h(mTel(x.tel))}</small></span><span class="r num"><b>${x.k == '약국' ? '영업 중' : '진료 중'}</b><small>~${hm(x.t[DOW()][1])}</small></span></a>`).join('') || '<p class="note">지금 문 연 곳이 없어요. 야간·주말 진료 배지를 보고 다른 곳을 찾아보세요.</p>'}</div><p style="margin-top:10px"><button class="btn ghost" data-mo2="1">${h(d)} 지금 문 연 곳 모두 보기 →</button></p></div>`;
 }
 function ask(q) {
   q = (q || '').trim(); if (!q) return;
   const k = q.replace(/\s/g, ''), ds = DONGS(), has = r => r.test(k);
+  // 열차·시세 찾기는 바로 그 화면으로, 나머지는 새 찾기 창에서 답한다(12/23)
+  if (FIND && !has(/열차|기차|KTX|ktx|오송|시세|집값|㎡/)) { skOpen(q); return; }
   const dn = ds.find(d => k.includes(d)) || ds.find(d => d.length > 2 && k.includes(d.replace(/동$/, '')));
   const kindOf = w => [...new Set(D.med.h.map(x => x.k))].find(x => x.includes(w)) || '전체';
   if (has(/약국|병원|의원|치과|한의|소아|내과|진료|응급/)) { md = dn || my; mk = has(/약국/) ? '약국' : has(/치과/) ? kindOf('치과') : has(/한의/) ? kindOf('한의') : '전체'; mOpen = has(/지금|현재|열린|문연|영업중/); mNight = has(/밤|야간|늦게|저녁/); mWkd = has(/주말|토요일|일요일|휴일/); go('#/병원'); return; }
@@ -478,7 +481,11 @@ const DAYN = ['월', '화', '수', '목', '금', '토', '일', '공휴일'], hm 
 const MEDFIX = true, NOH = MEDFIX ? '신고 없음' : '쉼';
 const telNo = t => { let n = String(t || '').replace(/\D/g, ''); if (/^0441[5-9]\d{6}$/.test(n)) n = n.slice(3); for (const p of [/^(1[5-9]\d\d)(\d{4})$/, /^(050\d)(\d{3,4})(\d{4})$/, /^(02)(\d{3,4})(\d{4})$/, /^(044)([2-9]\d\d)(\d{4})$/, /^(0(?!44|50)\d\d)(\d{3,4})(\d{4})$/]) { const m = p.exec(n); if (m) return [m.slice(1).join('-'), n]; } return [t || '', '']; };
 const mTel = t => MEDFIX ? telNo(t)[0] : t || '', mTelA = t => { if (!t) return ''; const [a, n] = MEDFIX ? telNo(t) : [t, t]; return n ? `<a href="tel:${h(n)}" style="text-decoration:underline">${h(a)}</a>` : `${h(a)} (번호 확인 필요)`; };
-const openNow = x => { const n = KST(), dw = (n.getDay() + 6) % 7, [a, b] = x.t[dw] || [], c = String(n.getHours()).padStart(2, '0') + String(n.getMinutes()).padStart(2, '0'); return a && b && c >= a && c < b; };
+// 공휴일(HOL)에는 요일 시간이 아니라 '공휴일' 신고 시간으로 판단(12/23). 새 해 날짜는 우주항공청 월력요항을 보고 더한다
+const HOLFIX = true;
+const HOL = ['2026-12-25', '2027-01-01', '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09', '2027-03-01'];
+const DOW = () => HOLFIX && HOL.includes(tdy()) ? 7 : (KST().getDay() + 6) % 7;
+const openNow = x => { const n = KST(), dw = DOW(), [a, b] = x.t[dw] || [], c = String(n.getHours()).padStart(2, '0') + String(n.getMinutes()).padStart(2, '0'); return a && b && c >= a && c < b; };
 const dongChips = (L, cur, key) => { const ds = [...new Set(L.map(x => x.d))].sort((a, b) => (a == '읍·면') - (b == '읍·면') || a.localeCompare(b)); return `<div class="chips" style="margin-bottom:12px">${ds.map(d => `<button class="chip ${d == cur ? 'on' : ''}" data-${key}="${h(d)}">${h(d)} ${L.filter(x => x.d == d).length}</button>`).join('')}</div>`; };
 const pickDong = (L, v) => { const ds = new Set(L.map(x => x.d)); return v && ds.has(v) ? v : ds.has(my) ? my : [...ds][0]; };
 function hosp() {
@@ -487,7 +494,7 @@ function hosp() {
   let L = flt(A.filter(x => x.d == cur && (mk == '전체' || x.k == mk)));
   const none = !A.some(x => x.d == cur) && DC[cur], km = x => Math.hypot((x.lo - DC[cur][1]) * 89.6, (x.la - DC[cur][0]) * 111.0);
   if (none) { L = flt(A.filter(x => x.la && (mk == '전체' || x.k == mk))); L = L.sort((a, b) => km(a) - km(b)).slice(0, 10); }
-  const today = (KST().getDay() + 6) % 7;
+  const today = DOW();
   return `<div class="wrap page">${crumb([['동네', '#/동네'], ['병원·약국']])}${ph('c5', '병원·약국', '동네 병원과 약국의 전화, 요일별 운영 시간, 지금 문 연 곳.')}${pgLink('med/', '동별로 모아 보기', '소아과·약국·밤과 일요일에 여는 곳')}
   ${dongChips(none ? [...A, {d: cur}] : A, cur, 'md').replace(`data-md="${h(cur)}">${h(cur)} 1<`, `data-md="${h(cur)}">${h(cur)} 0<`)}<div class="chips" style="margin-bottom:12px">${kinds.map(k => `<button class="chip ${k == mk ? 'on' : ''}" data-mk="${h(k)}">${h(k)}</button>`).join('')}</div><div class="chips" style="margin-bottom:12px"><button class="chip ${mOpen ? 'on' : ''}" data-mo="1">지금 진료 중인 곳만</button><button class="chip ${mNight ? 'on' : ''}" data-mn="1">야간 진료 (평일 20시 이후)</button><button class="chip ${mWkd ? 'on' : ''}" data-mw="1">주말 진료</button></div>
   ${none ? `<div class="note" style="margin-bottom:12px">${h(cur)} 주소로 신고된 병원·약국이 아직 없습니다(아래 자료 기준). ${h(cur)}에서 가까운 곳 ${L.length}곳을 거리순으로 보여 드립니다.</div>` : ''}
@@ -1071,6 +1078,7 @@ placesInit();
 function skOpen(q = '') { $('#sk').classList.add('open'); const i = $('#skq'); i.value = q; i.focus(); skRun(); }
 function skClose() { $('#sk').classList.remove('open'); }
 function skRun() {
+  if (FIND) { $('#skr').innerHTML = fRun($('#skq').value); if (!$('#skr .skm') && /^#/.test($('#skr a')?.getAttribute('href') || '')) $('#skr a').classList.add('f'); return; }
   const q = $('#skq').value.replace(/\s/g, ''), R = [];
   const pages = [...M.map(m => [m.k, m.s, '#/' + m.k]), ['아이 키우기', '유치원', '#/아이'], ['병원·약국', '연락처·운영 시간', '#/병원'], ['공원·산책길', '공원', '#/공원'], ['청약·분양 달력', '분양 일정', '#/청약'], ['학교', schName, '#/학교'], ['인구', '동별 인구', '#/인구'], ['복합커뮤니티센터', '강좌·시설', '#/센터'], ['시청 공개 정보', '고시·공고', '#/시청'], ['자료 출처', '기준일', '#/출처']];
   const hit = s => s.replace(/\s/g, '').includes(q);
@@ -1087,10 +1095,184 @@ function skRun() {
   $('#skr a')?.classList.add('f');
 }
 $('#skq').oninput = skRun;
-$('#skq').onkeydown = e => { if (e.key == 'Enter') { const a = $('#skr a.f'); if (a) { location.hash = a.getAttribute('href'); skClose(); } } };
+$('#skq').onkeydown = e => { if (e.key == 'Enter') { const a = $('#skr a.f'); if (FIND) { if (a) a.click(); else $('#skq').blur(); } else if (a) { location.hash = a.getAttribute('href'); skClose(); } } };
 $('#sk').onclick = e => { if (e.target.id == 'sk' || e.target.closest('#skr a')) skClose(); };
 $('#ins').onclick = e => { if (e.target.id == 'ins') $('#ins').classList.remove('open'); };
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() == 'k') { e.preventDefault(); skOpen(); } else if (e.key == 'Escape') { skClose(); $('#ins').classList.remove('open'); } else if (e.key == '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); skOpen(); } });
+
+// ───── 찾기 새로 만듦(12/23, SM패밀리 회의): 시민이 치는 말 → 진료 과목·강좌·시설·지원 사업·시청 안내까지. 대표님 공개 승인(12/23)
+// 가게 1만 4천 곳은 결과에 섞지 않고 '가게 찾기'로 넘긴다(유진·윤정 의견). 내 컴퓨터 시험은 ?find=1
+const FIND = true;
+const SJ = 'https://www.sejong.go.kr/', PGB = () => /(^|\.)github\.io$|^localhost$/.test(location.hostname) ? '' : 'https://yoosunmo.github.io/ysm/';
+// [찾는 말, 제목, 설명, 주소]. 설명은 그 안내 화면에 적힌 내용만(12/23 확인)
+const LIFE = [
+ [/여권/, '여권 발급', '준비물·수수료·온라인 재발급 · 세종시청 안내', SJ + 'life/sub01_010109.do'],
+ [/이응패스|이응카드|모두의카드|k패스|k-패스|교통비/, '이응패스 → 모두의카드 전환', '이응패스 환급은 2026.12.31 이용분까지 · 세종시청 안내', SJ + 'life/sub02_0909.do'],
+ [/쓰레기|크린넷|음식물/, '자동크린넷 안내', '생활쓰레기를 지하관로로 모으는 시설 · 세종시청 안내', SJ + 'recycle/sub05_0301.do'],
+ [/쓰레기|종량제|봉투/, '종량제봉투·스티커 파는 곳', '지정판매소 위치 조회 · 문의 044-850-1115', SJ + 'life/sub01_13.do'],
+ [/쓰레기|대형폐|대형쓰|폐기물|폐가구|소파|침대|매트리스|가구버/, '대형폐기물 배출 신청', '인터넷 신청 · 수거 문의 044-850-1116', SJ + 'life/sub01_05.do'],
+ [/쓰레기|재활용|분리/, '버리는 요일·분리배출 문의', 'YSM에는 요일 자료가 없습니다 · 세종시 민원콜센터에 전화(유료)', 'tel:044-120'],
+ [/출산|임신|임산부|산모|육아|양육|첫만남|아이맞이|산후|신생아/, '임신·출산·육아 지원 모음', '세종시와 정부 지원금, 2027년에 바뀌는 내용', '@baby/'],
+ [/어린이집/, '어린이집 현황', '세종시청에서 동·유형별로 찾기, 입소대기 신청은 아이사랑', SJ + 'prog/daycareCenter/life/sub03_0101/list.do'],
+ [/주차/, '공영주차장', '위치·주차 칸 수·요금 · 세종시청 안내', SJ + 'life/sub02_0503.do'],
+ [/도서관|책빌/, '세종시립도서관', '도서관별 안내와 책 찾기 · 도서관 누리집', 'https://lib.sejong.go.kr/'],
+ [/수영/, '보람수영장·조치원수영장', '세종시설관리공단 예약 누리집에서 신청', 'https://onestop.sjfmc.or.kr/'],
+ [/예약|대관|체육관|테니스장|풋살장/, '세종시 통합예약', '체육시설·복컴 강의실 대관', 'https://onestop.sejong.go.kr/'],
+ [/전입|이사/, '전입신고', '전입한 날부터 14일 안에 · 세종시청 안내', SJ + 'life/sub01_010101.do'],
+ [/전학/, '전학 절차', '세종시청 안내', SJ + 'life/sub01_010102.do'],
+ [/등본|초본|인감|증명서|무인민원/, '무인민원발급기', '있는 곳·운영 시간·수수료 · 세종시청 안내', SJ + 'life/sub01_040101.do'],
+ [/행정복지센터|동사무소|주민센터|면사무소|읍사무소/, '읍·면·동 행정복지센터', '주소와 전화 · 세종시청 안내', SJ + 'life/sub01_03.do'],
+ [/보건소|예방접종|보건증|건강진단/, '세종시보건소', '보건증(건강진단결과서)·건강 사업 안내', SJ + 'health.do'],
+ [/어울링|자전거/, '공영자전거 어울링', '이용 안내·자전거도로 지도 · 세종시청 안내', SJ + 'life/sub02_0701.do'],
+ [/누리콜|장애인콜/, '누리콜(장애인 콜택시)', '예약제 이동 지원 · 세종시청 안내', SJ + 'life/sub02_08.do'],
+ [/콜택시|택시/, '콜택시', '세종시청 안내', SJ + 'life/sub02_03.do'],
+ [/유기견|유기묘|유기동물|동물보호|반려/, '세종시 동물보호센터', '세종시청 안내', SJ + 'life/sub01_080101.do'],
+ [/버스|brt|비알티|정류장/, '버스 도착 시간(실시간)', '세종 버스정보시스템', 'https://bis.sejong.go.kr'],
+ [/버스|brt|비알티|정류장|오송|조치원역|ktx|기차|열차|고속|시외|터미널/, '교통', '열차·고속·시외버스 오늘 시간표, 동네 정류장', '#/교통'],
+ [/날씨|미세먼지/, '오늘의 세종', '날씨·미세먼지', '#/브리핑'],
+ [/축제|행사|공연|전시|콘서트|뮤지컬/, '행사·축제', '날짜순 공연·전시·축제', '#/행사'],
+ [/복컴|강좌|문화센터|주민자치/, '복합커뮤니티센터 강좌', '동마다 모집 중인 강좌', '#/센터'],
+ [/청약|분양|당첨/, '청약·분양 달력', '공고·접수·발표 날짜', '#/청약'],
+ [/급식/, '학교 급식', '학교를 누르면 점심 메뉴', '#/학교'],
+ [/유치원/, '유치원', '정원·다니는 아이·운영 시간', '#/아이'],
+ [/놀이터/, '놀이터', '공원·단지·실내', '#/아이'],
+ [/공원|산책|둘레길/, '공원·산책길', '동네 공원과 둘레길 코스', '#/공원'],
+ [/갈만한|가볼|놀러|나들이|관광/, '가볼 곳', '관광지·문화시설·체험', '#/가볼'],
+ [/운동시설/, '운동 시설', '공공 체육시설과 요금', '#/운동'],
+ [/인구/, '인구', '동별 인구', '#/인구']];
+const DEPT = [['소아청소년과', /소아청소년과|소아과|소아/], ['정신건강의학과', /정신건강의학과|정신과|정신의학과/], ['정형외과', /정형외과/], ['성형외과', /성형외과/], ['신경외과', /신경외과/], ['신경과', /신경과/], ['산부인과', /산부인과/], ['이비인후과', /이비인후과/], ['비뇨의학과', /비뇨의학과|비뇨기과|비뇨/], ['피부과', /피부과/], ['가정의학과', /가정의학과/], ['재활의학과', /재활의학과|재활(?!용)/], ['마취통증의학과', /통증의학과|마취통증/], ['영상의학과', /영상의학과/], ['안과', /안과/], ['내과', /내과/], ['외과', /외과/]];
+const F_STOP = /^(추천|추천좀|어디|어디서|어디야|어디에|어때|어때요|얼마|얼마예요|얼마에요|얼마야|있나요|있어|있어요|하나요|하는|알려줘|찾기|여는|연|열린|문|문연|곳|싼|싼곳|좋은|잘하는|유명한|지금|현재|오늘|내일|이번주|가까운|근처|주변|세종|세종시|팔아요|파는|가는|버리는|날|발급|신청|예약|시간표|시간|일정|번호|전화|전화번호|위치|야간|밤|밤에|늦게|저녁|저녁에|주말|주말에|토요일|토요일에|일요일|일요일에|공휴일|공휴일에|휴일|휴일에|진료중|영업중|진료|대기|비용|학원비|가격|요금|만한|갈|아이랑|아이와)$/;
+const F_GEN = /^(병원|의원|약국|학교|초등학교|중학교|고등학교|배정|통학구역|학군|학생수|급식|유치원|아파트|단지|시세|실거래|집값|매매|전세|월세|호가|\d+㎡|\d+평|버스|노선|공원|놀이터|강좌|지원금|보조금|지원|지원사업|혜택|행사|축제|공연|전시|맛집|식당|밥집|학원|교습소|과외)$/;
+let FA = [], fMore = 0;
+const nq = s => String(s ?? '').toLowerCase().replace(/[\s·.,?!~()]/g, '');
+// 가게 찾기로 넘기기: 자료를 받은 뒤, 고른 동(없으면 내 동네)에 있으면 그 동, 없으면 가장 가까운 동을 연다
+async function toShop(cands, d) {
+  toast('가게 자료를 여는 중입니다');
+  if (!D.shop) { shopData(); for (let i = 0; i < 100 && !D.shop; i++) await new Promise(r => setTimeout(r, 200)); }
+  const S = D.shop; if (!S || S.fail) { toast('가게 자료를 받지 못했습니다. 잠시 뒤 다시 해 주세요'); return; }
+  let hit = [], q = cands[0] || '';
+  for (const c of cands) { hit = S.k.filter(x => (x[0] + x[3]).replace(/\s/g, '').includes(c)); if (hit.length) { q = c; break; } }
+  const base = d || my, c0 = CEN(base);
+  let to = hit.some(x => x[4] == base) ? base : null;
+  if (!to && hit.length) { const g = hit.filter(x => x[8] && c0).sort((a, b) => Math.hypot((a[9] - c0[1]) * 89.6, (a[8] - c0[0]) * 111) - Math.hypot((b[9] - c0[1]) * 89.6, (b[8] - c0[0]) * 111)); to = (g[0] || hit[0])[4]; }
+  route.k = '가게'; shd = to || base; shl = shm = fdm = -1; shq = q; shn = 60; go('#/가게');
+  setTimeout(() => { $('#shq')?.scrollIntoView({block: 'center'}); if (!hit.length) toast(`가게 자료에 '${q}'이(가) 없습니다`); else if (to != base) toast(`${base}에는 없어 가장 가까운 ${to}을 열었습니다`); }, 60);
+}
+const F_EUP = ['조치원읍', '금남면', '장군면', '연서면', '연동면', '연기면', '전의면', '전동면', '소정면', '부강면'];
+const F_TRADE = /태권도|합기도|검도장|미용|헤어|네일|피부관리|세탁|필라테스|헬스|크로스핏|골프연습|스크린|당구|볼링|노래방|피씨방|pc방|키즈카페|스터디카페|독서실|동물병원|수의|애견|안경|꽃집|꽃|문구|서점|책방|정비|카센터|세차|주유소|편의점|마트|슈퍼|정육|반찬|철물|인테리어|부동산|사진관|인쇄|수선|열쇠|휴대폰|핸드폰|가구|침구|옷|신발|숙박|모텔|호텔|펜션|목욕|사우나|찜질|마사지|세무|법무|변호사/;
+const F_DAY = [[/토요일|토욜/, 5, '토요일'], [/일요일|일욜/, 6, '일요일'], [/공휴일/, 7, '공휴일']];
+function fMed(k, dn, toks) {
+  const H = D.med?.h || [], P = D.med?.p || []; if (/동물병원|수의/.test(k)) return null;
+  const dep = DEPT.find(([, r]) => r.test(k)), w = /약국/.test(k) ? '약국' : /치과/.test(k) ? '치과' : /한의|한방/.test(k) ? '한의원·한방병원' : /응급/.test(k) ? '응급실' : null;
+  // 이름으로 찾기: 진료 과목 낱말 자체가 아닌 말이 기관 이름에 들어 있을 때
+  const nt2 = toks.filter(t => !DEPT.some(([, r]) => t.replace(r, '') == '') && !/^(치과|한의원|한의|한방|한방병원|응급실|응급|병원|의원|약국)$/.test(t));
+  const byName = nt2.length ? [...H, ...P].filter(x => nt2.every(t => nq(x.n).includes(t))) : [];
+  let L, t;
+  if (byName.length) { L = byName; t = '병원·약국 이름'; }
+  else if (nt2.length && !w && !dep) return null;
+  else if (w == '약국') { L = P; t = '약국'; }
+  else if (w == '치과') { L = H.filter(x => /치과/.test(x.k)); t = '치과'; }
+  else if (w == '한의원·한방병원') { L = H.filter(x => /한의|한방/.test(x.k)); t = w; }
+  else if (w == '응급실') { L = H.filter(x => x.er); t = '응급실'; }
+  else if (dep) { L = H.filter(x => (x.g || []).includes(dep[0])); t = dep[0]; }
+  else if (/병원|의원|진료/.test(k)) { L = H; t = '병원'; }
+  else return null;
+  const cond = []; let day = null;
+  if (!byName.length) {
+    if (/지금|현재|문연|열린|영업중|진료중/.test(k)) { L = L.filter(openNow); cond.push('지금 연 곳'); }
+    if (/야간|밤|늦게|저녁/.test(k)) { L = L.filter(isNight); cond.push('평일 하루라도 20시 이후까지'); day = 'n'; }
+    for (const [r, i, n] of F_DAY) if (r.test(k)) { L = L.filter(x => x.t[i]?.[0] && !x.r?.includes(i)); cond.push(n); day = i; }
+    if (/주말|휴일/.test(k) && !/공휴일/.test(k)) { L = L.filter(isWkd); cond.push('주말'); day = 'w'; }
+  }
+  const base = dn || my, inD = x => x.d == dn || (F_EUP.includes(dn) && x.a.includes(dn)); let far = false, all = L;
+  const G = [...H, ...P].filter(x => x.la && inD(x)), c = CEN(base) || (G.length ? [G.reduce((s, x) => s + x.la, 0) / G.length, G.reduce((s, x) => s + x.lo, 0) / G.length] : CEN(my));
+  if (dn && !byName.length) { const I = L.filter(inD); if (I.length) L = I; else far = true; }
+  const km = x => c && x.la ? kmTo(x, c) : 999; const key = dep && !byName.length && !w ? dep[0].replace(/청소년과$|의학과$|과$/, '') : '';
+  const tw = DOW(), tdo = x => x.t[tw]?.[0] && !x.r?.includes(tw) ? 0 : 1, late = x => day == 'n' && x.t[tw]?.[1] >= '2000' && !x.r?.includes(tw) ? 0 : 1, nmf = x => key && (x.n.includes(key) || (key == '소아' && /어린이/.test(x.n))) ? 0 : 1;
+  L = [...L].sort((a, b) => (day == 'n' ? late(a) - late(b) : day == null && !byName.length && w != '응급실' ? tdo(a) - tdo(b) : 0) || nmf(a) - nmf(b) || km(a) - km(b));
+  return {L, t, cond, base, far, dn, km, day, key, er: w == '응급실' && !byName.length, name: !!byName.length};
+}
+function fMedHtml(M) {
+  const tw = DOW(), n = fMore ? 40 : 4;
+  const nights = x => DAYN.slice(0, 5).filter((_, i) => x.t[i]?.[1] >= '2000' && !x.r?.includes(i)).join('·');
+  const one = (x, i, lab) => { const a = x.t[i] || []; return a[0] && !x.r?.includes(i) ? `${lab} ${hm(a[0])}~${hm(a[1])}` : `${lab} 신고된 시간 없음`; };
+  const when = x => M.er ? '응급실 운영 신고 · 가기 전에 전화 확인' : M.day == 'w' ? one(x, 5, '토') + ' · ' + one(x, 6, '일') : typeof M.day == 'number' ? one(x, M.day, DAYN[M.day] + (M.day < 7 ? '요일' : '')) : one(x, tw, tw == 7 ? '공휴일' : '오늘') + (M.day == 'n' ? ' · 야간 ' + nights(x) : '');
+  const area = x => x.d == '읍·면' ? F_EUP.find(e => x.a.includes(e)) || x.d : x.d;
+  const row = x => { const o = !M.er && openNow(x), tel = telNo(x.tel); return `<div class="skm"><span><b>${h(x.n)}</b>${medBadge(x)}<small>${h(area(x))}${M.km(x) < 900 ? ' · 약 ' + dist(M.km(x)) : ''} · ${h(when(x))}${o ? ' · <b style="color:var(--coral)">' + (x.k == '약국' ? '지금 영업 중' : '지금 진료 중') + '</b>' : ''}</small></span><span class="lk">${tel[1] ? `<a href="tel:${h(tel[1])}">전화</a>` : ''}<a href="${h(mapUrl(x.n, x.la, x.lo))}" target="_blank" rel="noopener">지도</a></span></div>`; };
+  const head = `${M.dn && !M.far && !M.name ? h(M.dn) + ' ' : ''}${h(M.t)}${M.cond.length ? ' · ' + h(M.cond.join(' · ')) : ''} ${M.L.length}곳`;
+  return `<h4>${head} <span style="font-weight:400">· ${M.day == 'n' ? '오늘 20시 이후까지 여는 곳, ' : M.day == null && !M.er && !M.name ? '오늘 여는 곳, ' : ''}${M.key ? '이름에 과목이 든 곳, ' : ''}${h(M.base)}에서 가까운 순</span></h4>${M.far ? `<p class="skn">${h(M.dn)} 안에는 없어 가까운 곳을 보여 드립니다.</p>` : ''}${M.L.length ? M.L.slice(0, n).map(row).join('') + (M.L.length > n ? `<button class="skb2" data-fmore="1">${Math.min(M.L.length, 40) - n}곳 더 보기</button>` : '') : '<p class="skn">조건에 맞게 신고된 곳이 없습니다.</p>'}<p class="skn">기관이 신고한 ${/과$/.test(M.t) ? '진료 과목·' : ''}시간이라 가기 전에 전화로 확인하세요(${h(D.med.asof).replace(/-/g, '.')} 조회).${M.L.length > 40 && fMore ? ' 가까운 40곳까지 보입니다. <a href="#/병원" style="display:inline;padding:0;text-decoration:underline">병원·약국 화면에서 모두 보기</a>' : ''}</p>`;
+}
+function fRun(raw) {
+  FA = []; const k = nq(raw), O = [];
+  const link = (a, b, u, fn) => { const ex = /^(https?:|tel:)/.test(u), pg = u[0] == '@', U = pg ? PGB() + u.slice(1) : u; let at = ''; if (fn) { FA.push([u, fn]); at = ` data-fa="${FA.length - 1}"`; } return `<a href="${h(U)}"${at}${/^https?:/.test(U) ? ' target="_blank" rel="noopener"' : ''}><span>${h(a)}${ex && U[0] == 'h' ? ' ↗' : ''}<small class="s2">${h(b)}</small></span><span class="go">${U.startsWith('tel:') ? '전화' : '›'}</span></a>`; };
+  const sec = (t, L) => { if (L.length) O.push(`<h4>${h(t)}</h4>${L.join('')}`); };
+  const sun = (c, d, u) => `<a href="${h(u)}"><span>${h(c)}</span><small>${h(d)}</small></a>`;
+  if (!k) {
+    O.push(`<h4>이렇게 찾아보세요</h4><div class="skc">${['피부과 야간', '일요일에 여는 약국', '출산축하금', '이응패스', '해밀초 급식', '요가', '태권도', '여권'].map(q => `<button class="chip" data-fq="${h(q)}">${h(q)}</button>`).join('')}</div>`);
+    sec('메뉴', M.map(m => sun(m.k, m.s, '#/' + m.k))); return O.join('');
+  }
+  const all = [...new Set([...DONGS(), ...F_EUP, ...Object.keys(D.med?.dc || {}).filter(d => /[동읍면]$/.test(d))])];
+  const dn = all.find(d => k.includes(d)) || all.find(d => d.length > 2 && raw.trim().split(/\s+/).includes(d.replace(/[동읍면]$/, ''))) || null;
+  const strip = t => t.replace(/(에서|까지|으로)$/, ''), ws = raw.trim().split(/\s+/).map(nq).map(strip).filter(Boolean);
+  let toks = ws.map(t => dn && t.includes(dn) ? t.replace(dn, '') : dn && t == dn.replace(/[동읍면]$/, '') ? '' : t).filter(t => t && !F_STOP.test(t));
+  const nm = toks.filter(t => !F_GEN.test(t)), hit = s => nm.length && nm.every(t => nq(s).includes(t));
+  const life = LIFE.filter(x => x[0].test(k)).slice(0, 5);
+  const med = fMed(k, dn, toks.filter(t => !F_GEN.test(t) || /^(병원|의원|약국)$/.test(t)));
+  if (med && !med.name) O.push(fMedHtml(med));
+  sec('바로 가기', life.map(([, t, s, u]) => link(t, s, u, dn && u == '#/센터' ? () => { route.k = '센터'; lcd = dn; } : dn && u == '#/공원' ? () => { pd = dn; } : dn && u == '#/아이' ? () => { kd = dn; } : null)));
+  if (/시세|실거래|집값|매매|전세|월세|호가/.test(k) && !nm.length) sec('부동산', [link(dn && DONGS().includes(dn) ? dn + ' 아파트 시세' : '동별 아파트 시세', '국토부 실거래', dn && DONGS().includes(dn) ? '#/동/' + dn : '#/부동산')]);
+  if (/지원금|보조금|지원사업|복지|혜택/.test(k)) sec('지원 사업', [link('세종시 지원 사업 ' + (D.gov?.sp?.length || 0) + '가지', '대상·신청 방법', '#/시청', () => { route.k = '시청'; gvt = 's'; gvq = ''; gvn = 40; })]);
+  // 아파트·동
+  const cx = nm.length ? D.sise.cx.filter(c => (!dn || c.d == dn) && hit(c.d + c.n)).sort((a, b) => deals(b) - deals(a)) : [];
+  if (/초등|학교|통학|학군|배정/.test(k) && cx.length && cx.length <= 3) sec('초등학교 통학구역', cx.flatMap(c => Object.entries(D.school.sc).filter(([, v]) => v.lv == '초' && v.cx.some(y => y[0] == c.id)).map(([n]) => link(n, c.n + ' · ' + c.d, '@sch/' + n + '/'))));
+  if (dn && !toks.length && !med && DONGS().includes(dn) && !life.length) sec('동네', [link(dn + ' 아파트 시세', '단지별 실거래', '#/동/' + dn)]);
+  sec('아파트', cx.slice(0, 6).map(c => sun(c.n, c.d, '#/단지/' + c.id)));
+  if (!dn) sec('동', DONGS().filter(d => nm.length && hit(d)).map(d => sun(d, '아파트 시세', '#/동/' + d)));
+  if (med && med.name && !life.length) O.push(fMedHtml(med));
+  // 학교: 해밀초·새롬중처럼 줄인 이름도
+  const LV = {초: '초', 중: '중', 고: '고'};
+  sec('학교', Object.entries(D.school.sc).filter(([n, v]) => nm.length && (hit(n) || nm.every(t => { const m = /^(.+?)(초|중|고)$/.exec(t); return m && v.lv == LV[m[2]] && n.startsWith(m[1]); }))).slice(0, 5).map(([n, v]) => link(n, `${lvName(v.lv)} · 통학구역·학생 수·급식`, '@sch/' + n + '/')));
+  sec('유치원', D.kinder.k.filter(x => hit(x.n)).slice(0, 5).map(x => link(x.n, `${x.d} · 다니는 아이 ${x.now}/${x.cap}명`, '#/아이', () => { kd = x.d; })));
+  sec('청약·분양', (D.apply?.k || []).filter(x => hit(x.n)).slice(0, 3).map(x => link(x.n.replace(/\(.*$/, '') + ' ' + ((x.n.match(/[A-Z]+\d+\s?블록/) || [''])[0]), `공고 ${x.pb.replace(/-/g, '.')} · 당첨 발표 ${(x.win || '–').replace(/-/g, '.')}`, '#/청약')));
+  const strong = O.length > 0;
+  // 버스 노선 번호
+  const bn = ws.map(t => t.replace(/번?(버스)?$/, '')).filter(t => /^([a-z]{0,3}\d+)$/.test(t)), BR = [...new Map((D.bus?.r || []).filter(r => bn.some(t => nq(r.no) == t || nq(r.no).startsWith(t + '순환') || nq(r.no).startsWith(t + '터미널'))).map(r => [r.no + r.s + r.e, r])).values()];
+  sec('버스 노선', BR.slice(0, 4).map(r => link(`${r.no}번 ${r.tp}`, `${r.s} → ${r.e} · 기점 첫차 ${nt(r.f) || '–'} · 막차 ${nt(r.l) || '–'}`, '#/교통')));
+  // 강좌: 모집 중 먼저, 고른 동 먼저
+  const lo = x => (x.d == (dn || my) ? 0 : 4) + LCO.indexOf(x.st), LC = (D.lec?.k || []).filter(x => hit(x.n) && (!dn || x.d == dn)).sort((a, b) => lo(a) - lo(b));
+  sec(`복컴 강좌 ${LC.length}개`, LC.slice(0, 3).map(x => link(`${x.n} · ${x.d}`, `${x.dy} ${x.tm}${x.fee ? ' · ' + x.fee : ''} · ${x.ap && x.ap[0] >= x.ap[1] && x.st == '모집 중' ? '정원 참' : x.st}`, '#/센터', () => { route.k = '센터'; lcd = x.d; lcs = '전체'; lcq = x.n; })));
+  // 공공 체육시설
+  const sk = [...new Set((D.sport?.k || []).map(x => x.k))].find(s => nm.some(t => t.replace(/장$/, '') == nq(s)));
+  if (sk) sec('공공 체육시설', [link(`${sk} ${D.sport.k.filter(x => x.k == sk).length}곳`, `${my}에서 가까운 순, 유료·무료`, '#/운동', () => { spk = sk; spf = 0; })]);
+  sec('행사', (D.ev?.k || []).filter(e => e.e >= evDay() && hit(e.t + e.p)).slice(0, 3).map(e => link(e.t, `${evD(e.s)}~${evD(e.e)} · ${e.p}`, '#/행사')));
+  sec('공원·가볼 곳', [...(D.go?.k || []).filter(x => hit(x.n)).map(x => link(x.n, `${x.c || x.t} · ${x.a}`, mapUrl(x.n, x.la, x.lo))), ...(D.park?.k || []).filter(x => hit(x.n)).map(x => link(x.n, `${x.k} · ${x.d}`, '#/공원', () => { pd = x.d; }))].slice(0, 4));
+  sec('세종시 지원 사업', (D.gov?.sp || []).filter(x => hit(x.t)).slice(0, 3).map(x => link(x.t, x.dl == '상시신청' ? '상시 신청 · 세종시 누리집' : '세종시 누리집', x.u)));
+  if (!strong) sec('시청 고시·공고', (D.gov?.k || []).filter(x => hit(x.t)).slice(0, 3).map(x => link(x.t, `${x.dp} · ${gd(x.s)}~${gd(x.e)}`, x.u)));
+  // 학원·맛집·가게
+  const S = [], ACS = {영어: '영어', 수학: '수학', 피아노: '음악', 음악: '음악', 바이올린: '음악', 미술: '미술'}, as = Object.keys(ACS).find(s => k.includes(s));
+  const wd = nm.map(t => t.replace(/(학원|교습소|과외)$/, '')).filter(Boolean);
+  if (/학원|교습소|과외/.test(k) || (as && nm.length && nm[0].startsWith(as))) { if (as) S.push(link(`${ACS[as]} 학원·교습소`, '동별 주소와 신고된 수강료', `@aca/${ACS[as]}/`)); S.push(dn && F_ACD.has(dn) ? link(`${dn} 학원·교습소`, '과목별 주소와 신고된 수강료', `@aca/${dn}/`) : link('학원·교습소 찾기', '과목·동별 주소와 신고된 수강료', '@aca/')); }
+  if (/맛집|식당|밥집|국밥|국수|파스타|(?<!키즈|스터디|무인)카페|커피|빵|고기|치킨|피자|초밥|횟집|돈까스|분식|중국집|짬뽕|족발|갈비/.test(k)) S.push(link(`${dn || my} 맛집`, '음식 종류별로 보기', '#/맛집', () => { route.k = '맛집'; shd = dn || my; fcat = '전체'; shq = ''; shn = 60; }));
+  const cands = [...new Set([wd.join(''), ...wd, ...wd.map(t => t.replace(/[집점]$/, '')), ...wd.filter(t => t.length > 3).map(t => t.replace(/집$/, '').slice(-2))])].filter(Boolean);
+  const trade = F_TRADE.test(k), pub = strong || O.length && !D.sport?.k.some(x => nm.some(t => t.startsWith(x.k))) && !LC.length;
+  if (cands.length && !BR.length && (trade || S.length || !pub)) S.push(link(`가게 찾기에서 '${wd.join(' ') || raw.trim()}' 보기`, `${dn || my}부터 · 상가 등록 자료 약 1만 5천 곳`, '#/가게', () => toShop(cands.length ? cands : [k], dn)));
+  const found = O.length || trade || S.some(x => !x.includes('가게 찾기에서'));
+  if (!found) O.push(`<p class="skn" style="padding-top:12px">YSM 자료에서 바로 맞는 것을 찾지 못했습니다. 아래에서 이어서 찾아보세요.</p>`);
+  sec('학원·가게', S);
+  if (!found) sec('시청에 묻기', [link('세종시 민원콜센터 044-120', '평일 8:30~18:30 · 토·공휴일 9:00~18:00 · 유료', 'tel:044-120'), link('세종시청 누리집', '생활정보·민원 안내', SJ)]);
+  return O.join('');
+}
+const F_ACD = new Set(['고운동', '금남면', '나성동', '다정동', '대평동', '도담동', '반곡동', '보람동', '부강면', '산울동', '새롬동', '소담동', '소정면', '아름동', '어진동', '연서면', '장군면', '전의면', '조치원읍', '종촌동', '집현동', '한솔동', '해밀동']);
+if (FIND) {
+  $('#skq').placeholder = '예: 피부과 야간, 태권도, 여권';
+  $('#skq').oninput = () => { fMore = 0; skRun(); };
+  $('#sk').addEventListener('click', e => {
+    const t = e.target.closest('[data-fq],[data-fmore],[data-fa]'); if (!t) return;
+    if (t.dataset.fq) { $('#skq').value = t.dataset.fq; fMore = 0; skRun(); }
+    else if (t.dataset.fmore) { fMore = 1; skRun(); }
+    else { e.preventDefault(); const [u, fn] = FA[+t.dataset.fa]; const r = fn(); skClose(); if (!(r instanceof Promise)) go(u); }
+  }, true);
+}
 
 // ───── 길 찾기
 function route() {
