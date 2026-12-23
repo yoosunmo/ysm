@@ -426,6 +426,9 @@ const PASS = true;
 const passLink = () => PASS ? pgLink('pass/', '이응패스 종료, 모두의카드 등록 방법', '환급은 2026.12.31 이용분까지 · 등록 순서와 환급액') : '';
 // 열차·고속버스 시간표 페이지(time/)로 가는 한 줄: 12/23 준비, 대표님 공개 확인 뒤 TIME = true (깃허브_올리기.py TIME_PAGES 도 함께)
 const TIME = true;
+// 복컴 강좌 페이지(lec/): 12/23 준비, 대표님 공개 확인 뒤 LEC = true (깃허브_올리기.py LEC_PAGES 도 함께). 추첨하는 동이 있어 '정원 참' 대신 '모집 중'으로 보인다
+const LEC = true;
+const LOTON = LEC && new Date(Date.now() + 324e5).toISOString().slice(0, 10) <= '2027-01-20', lot = x => LOTON && (x.d == '대평동' || x.d == '종촌동');   // 2027 상반기 공고로 추첨이 확인된 동
 const timeLink = () => TIME ? pgLink('time/', '오는 차·내일 차 시간표', '오송역·조치원역 열차, 세종 고속버스 첫차와 막차') : '';
 // 학교별 학생 수(학교알리미 4월 1일 기준)·급식(나이스 점심 7일치): 12/22 준비, 대표님 공개 확인 뒤 EDU = true (깃허브_올리기.py EDU_DATA 도 함께)
 // 학교별 페이지(sch/) 링크와 '배정' 문구 고침(12/22 준비): 대표님 공개 확인 뒤 SCH = true, 깃허브_올리기.py SCH_PAGES 와 같이 켠다. 중·고등은 단지마다 정해진 학교가 아니다
@@ -678,8 +681,8 @@ function evPage() {
 let lcd = null, lcs = '전체', lcq = '';
 const LCO = ['모집 중', '접수 예정', '교육 중'];
 function lecRow(x) {
-  const full = x.ap && x.ap[0] >= x.ap[1];
-  return `<div class="row"><span><b>${h(x.n)}</b><small>${h(x.dy)} ${h(x.tm)}${x.fee ? ' · ' + h(x.fee) : ''}<br>${h(x.pl)}${x.rc ? ' · 접수 ' + h(x.rc.replace(/-/g, '.').replace(' ~ ', '~')) : ''}${x.ap ? ` · 신청 ${x.ap[0]}/${x.ap[1]}명` : ''}</small>
+  const full = !lot(x) && x.ap && x.ap[0] >= x.ap[1];
+  return `<div class="row"><span><b>${h(x.n)}</b><small>${h(x.dy)} ${h(x.tm)}${LEC && x.d == '전의면' ? ' · 수강료는 전의면에 문의(044-301-5816)' : x.fee ? ' · ' + h(x.fee) : ''}<br>${h(x.pl)}${x.rc ? ' · 접수 ' + h(x.rc.replace(/-/g, '.').replace(' ~ ', '~')) : ''}${x.ap ? ` · 신청 ${x.ap[0]}/${x.ap[1]}명` : ''}</small>
    ${x.u ? `<small style="margin-top:4px;display:block"><a href="${h(x.u)}" target="_blank" rel="noopener" style="text-decoration:underline">신청·안내 (세종시 누리집)</a></small>` : ''}</span>
    <span class="r" style="flex:none;font-weight:700;${x.st == '모집 중' && !full ? 'color:var(--c5)' : 'color:var(--mut)'}">${x.st == '모집 중' && full ? '정원 참' : h(x.st)}</span></div>`;
 }
@@ -689,14 +692,15 @@ function centerPage() {
   const DS = [...new Set([...DONGS(), ...Object.keys(c)])].sort((a, b) => /[읍면]$/.test(a) - /[읍면]$/.test(b) || a.localeCompare(b));
   const cur = lcd && DS.includes(lcd) ? lcd : my, A = L.k.filter(x => x.d == cur), q = lcq.replace(/\s/g, '');
   const F = A.filter(x => (lcs == '전체' || x.st == lcs) && (!q || x.n.replace(/\s/g, '').includes(q))).sort((a, b) => LCO.indexOf(a.st) - LCO.indexOf(b.st) || a.n.localeCompare(b.n));
-  const open = L.k.filter(x => x.st == '모집 중' && !(x.ap && x.ap[0] >= x.ap[1]) && x.d != cur);
-  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['복합커뮤니티센터']])}${ph('c4', '복합커뮤니티센터', '동마다 있는 복합커뮤니티센터(복컴)의 주민자치 강좌를 찾고, 신청 화면으로 바로 갑니다.')}
+  const open = L.k.filter(x => x.st == '모집 중' && (lot(x) || !(x.ap && x.ap[0] >= x.ap[1])) && x.d != cur);
+  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['복합커뮤니티센터']])}${ph('c4', '복합커뮤니티센터', '동마다 있는 복합커뮤니티센터(복컴)의 주민자치 강좌를 찾고, 신청 화면으로 바로 갑니다.')}${LEC ? pgLink('lec/', '동별 접수 일정과 신청 방법', '언제 접수하는지, 추첨인지, 저녁·주말 강좌') : ''}
   <div class="chips dchips" style="flex-wrap:nowrap;overflow-x:auto;margin-bottom:12px">${DS.map(d => `<button class="chip ${d == cur ? 'on' : ''}" data-lcd="${h(d)}">${h(d)}${c[d] ? ' ' + c[d] : ''}</button>`).join('')}</div>
   <div class="sec" style="margin-top:0"><h2>${h(cur)} 강좌 <small style="font-size:14px;color:var(--mut);font-weight:500">${A.length}개</small></h2>
   ${A.length ? `<div class="chips" style="margin:12px 0 8px">${['전체', ...LCO].map(k => `<button class="chip ${lcs == k ? 'on' : ''}" data-lcs="${k}">${k}${k == '전체' ? '' : ' ' + A.filter(x => x.st == k).length}</button>`).join('')}</div>
   <input id="lcq" type="search" value="${h(lcq)}" placeholder="강좌 이름 찾기 (예: 요가, 탁구, 영어)" aria-label="강좌 찾기" style="width:100%;min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;padding:0 14px;margin-bottom:10px">
+  ${LOTON && cur == '종촌동' ? '<p class="eyebrow" style="margin-bottom:10px">명리학, 에어로빅, 미술놀이, 웰빙댄스, 업사이클링은 모집 공고문과 요일·시간이나 정원이 다르게 올라와 있습니다. 신청 전에 044-865-6650에 확인하세요.</p>' : ''}
   <div class="list">${F.map(lecRow).join('') || '<p style="color:var(--mut)">맞는 강좌가 없습니다.</p>'}</div>` : `<div class="note" style="margin-top:12px">${h(cur)}은 지금 세종시 누리집에 모집 중이거나 진행 중인 주민자치 강좌가 올라와 있지 않습니다. 새 학기 모집 공고는 보통 동 행정복지센터 소식에 먼저 올라옵니다.</div>`}</div>
-  ${open.length ? `<div class="sec"><h2>다른 동에서 지금 모집 중</h2><p class="eyebrow">신청 자격(사는 동 제한 등)은 강좌마다 달라 신청 화면에서 확인하세요. 읍·동 강좌는 동시에 2개까지 신청할 수 있습니다(세종시 안내).</p><div class="list">${open.slice(0, 20).map(x => lecRow({...x, n: x.d + ' · ' + x.n})).join('')}</div></div>` : ''}
+  ${open.length ? `<div class="sec"><h2>다른 동에서 지금 모집 중</h2><p class="eyebrow">신청 자격(사는 동 제한 등)은 강좌마다 달라 신청 화면에서 확인하세요. ${LOTON ? '신청할 수 있는 강좌 수는 동마다 다르고(대평동 3개, 종촌동 2개), 넘기거나 같은 강좌를 반만 바꿔 겹쳐 신청하면 모두 무효입니다. 두 동은 추첨이라 정원이 넘어도 접수 기간 안에 신청할 수 있지만 그 동 주민이 먼저이고, 대평동은 정원이 남은 강좌만 다른 동 주민이 들을 수 있습니다.' : LEC ? '신청할 수 있는 강좌 수와 뽑는 방법은 동마다 다르니 모집 공고를 확인하세요.' : '읍·동 강좌는 동시에 2개까지 신청할 수 있습니다(세종시 안내).'}</p><div class="list">${open.slice(0, 20).map(x => lecRow({...x, n: x.d + ' · ' + x.n})).join('')}</div></div>` : ''}
   <div class="sec"><h2>시설 대관·체육관 예약</h2><p class="eyebrow">복컴 강의실·체육관·다목적실 대관은 세종시 통합예약에서 합니다.</p><p style="margin-top:12px"><a class="btn ghost" href="https://onestop.sejong.go.kr/" target="_blank" rel="noopener">세종시 통합예약 열기</a></p></div>
   <p class="src">${h(L.src)} · ${h(L.got).replace(/-/g, '.')} 조회 · 매일 아침 갱신 · 신청 인원·상태는 하루 늦을 수 있어 신청 화면이 우선. 수강료는 기관이 적은 그대로.</p></div>`;
 }
@@ -1112,6 +1116,7 @@ const FIND = true;
 const SJ = 'https://www.sejong.go.kr/', PGB = () => /(^|\.)github\.io$|^localhost$/.test(location.hostname) ? '' : 'https://yoosunmo.github.io/ysm/';
 // [찾는 말, 제목, 설명, 주소]. 설명은 그 안내 화면에 적힌 내용만(12/23 확인)
 const LIFE = [
+ ...(LEC ? [[/강좌|강습|주민자치|복컴|배우|취미|요가|필라테스|탁구|우쿨|기타|수채화|캘리/, '복컴 강좌 접수 일정', '동별 접수 기간, 신청 방법, 저녁·주말 강좌', '@lec/']] : []),
  ...(TIME ? [[/시간표|첫차|막차|기차|열차|ktx|srt|오송역|조치원역|수서|고속버스|서울가는|터미널/, '열차·고속버스 시간표', '오송역·조치원역·세종터미널, 가는 차와 오는 차', '@time/']] : []),
  [/여권/, '여권 발급', '준비물·수수료·온라인 재발급 · 세종시청 안내', SJ + 'life/sub01_010109.do'],
  [/이응패스|이응카드|모두의카드|k패스|k-패스|교통비/, '이응패스 → 모두의카드 전환', PASS ? '환급은 2026.12.31 이용분까지 · 등록 순서와 환급액' : '이응패스 환급은 2026.12.31 이용분까지 · 세종시청 안내', PASS ? '@pass/' : SJ + 'life/sub02_0909.do'],
@@ -1247,7 +1252,7 @@ function fRun(raw) {
   sec('버스 노선', BR.slice(0, 4).map(r => link(`${r.no}번 ${r.tp}`, `${r.s} → ${r.e} · 기점 첫차 ${nt(r.f) || '–'} · 막차 ${nt(r.l) || '–'}`, '#/교통')));
   // 강좌: 모집 중 먼저, 고른 동 먼저
   const lo = x => (x.d == (dn || my) ? 0 : 4) + LCO.indexOf(x.st), LC = (D.lec?.k || []).filter(x => hit(x.n) && (!dn || x.d == dn)).sort((a, b) => lo(a) - lo(b));
-  sec(`복컴 강좌 ${LC.length}개`, LC.slice(0, 3).map(x => link(`${x.n} · ${x.d}`, `${x.dy} ${x.tm}${x.fee ? ' · ' + x.fee : ''} · ${x.ap && x.ap[0] >= x.ap[1] && x.st == '모집 중' ? '정원 참' : x.st}`, '#/센터', () => { route.k = '센터'; lcd = x.d; lcs = '전체'; lcq = x.n; })));
+  sec(`복컴 강좌 ${LC.length}개`, LC.slice(0, 3).map(x => link(`${x.n} · ${x.d}`, `${x.dy} ${x.tm}${x.fee && !(LEC && x.d == '전의면') ? ' · ' + x.fee : ''} · ${!lot(x) && x.ap && x.ap[0] >= x.ap[1] && x.st == '모집 중' ? '정원 참' : x.st}`, '#/센터', () => { route.k = '센터'; lcd = x.d; lcs = '전체'; lcq = x.n; })));
   // 공공 체육시설
   const sk = [...new Set((D.sport?.k || []).map(x => x.k))].find(s => nm.some(t => t.replace(/장$/, '') == nq(s)));
   if (sk) sec('공공 체육시설', [link(`${sk} ${D.sport.k.filter(x => x.k == sk).length}곳`, `${my}에서 가까운 순, 유료·무료`, '#/운동', () => { spk = sk; spf = 0; })]);
