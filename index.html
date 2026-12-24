@@ -438,6 +438,9 @@ const newyLink = () => NEWY ? pgLink('2027/', '2027년 세종에서 달라지는
 // 세종으로 오는 기관(move/): 12/24 대표님 공개 승인 (끄려면 깃허브_올리기.py MOVE_PAGES 도 함께)
 const MOVE = true;
 const moveLink = () => MOVE ? pgLink('move/', '세종으로 오는 공공기관·중앙행정기관', '12월 23일 발표 27곳과 10월 발표 44곳, 명단과 시기') : '';
+// 세종 버스 노선 페이지(bus/): 12/24 대표님 공개 승인, 끄려면 CBUS = false (깃허브_올리기.py BUS_PAGES 도 함께)
+const CBUS = true;
+const cbusLink = () => CBUS ? pgLink('bus/', '세종 버스 노선·첫차·막차', '번호로 찾는 노선, 정류장 순서, 요금, 환승, 분실물') : '';
 // 시청 누리집 자동 수집: 12/23 대표님 결정으로 시의 허락을 받을 때까지 멈춤(시청수집.py). 멈춘 동안 강좌·고시·지원 사업은 마지막 조회 날짜를 크게 알린다
 const CITY = false;
 const cityNote = (got, u, t) => CITY ? '' : `<div class="note" style="margin:0 0 16px">${h(got).replace(/-/g, '.')}에 조회한 내용이고, 그 뒤에 바뀐 것은 반영되지 않았습니다. ${t} <a href="${h(u)}" target="_blank" rel="noopener" style="text-decoration:underline">세종시 누리집</a>에서 확인하세요.</div>`;
@@ -929,7 +932,7 @@ function busBlock() {
 }
 function transit() {
   const T = D.transit, L = [['버스 도착 예정 시간(실시간)', '세종 버스정보시스템(BIS)에서 바로 봅니다.', 'https://bis.sejong.go.kr', '세종 BIS 열기'], ['열차 예매', '코레일(KTX·ITX·무궁화)', 'https://www.letskorail.com', '코레일'], ['고속버스 예매', '세종터미널·정부세종청사·세종2청사', 'https://www.kobus.co.kr', '고속버스'], ['시외버스 예매', '세종시·조치원', 'https://txbus.t-money.co.kr', '시외버스']];
-  return `<div class="wrap page">${crumb([['교통']])}${ph('c7', '교통', '오송역·조치원역 열차, 세종 고속·시외버스 오늘 시간표와 동네 버스 정류장. 지난 차는 흐리게, 다음 차는 색으로.')}${passLink()}${timeLink()}
+  return `<div class="wrap page">${crumb([['교통']])}${ph('c7', '교통', '오송역·조치원역 열차, 세종 고속·시외버스 오늘 시간표와 동네 버스 정류장. 지난 차는 흐리게, 다음 차는 색으로.')}${passLink()}${timeLink()}${cbusLink()}
   ${ttBlock('train', '열차', '오송역(KTX)·조치원역(ITX·무궁화) 출발')}
   ${ttBlock('exp', '고속버스', '세종 출발 고속버스. 오늘 나온 노선만 보입니다.')}
   ${ttBlock('sub', '시외버스', '세종 출발 시외버스. 오늘 나온 노선만 보입니다.')}
@@ -1134,6 +1137,7 @@ const SJ = 'https://www.sejong.go.kr/', PGB = () => /(^|\.)github\.io$|^localhos
 const LIFE = [
  ...(LEC ? [[/강좌|강습|주민자치|복컴|배우|취미|요가|필라테스|탁구|우쿨|기타|수채화|캘리/, '복컴 강좌 접수 일정', '동별 접수 기간, 신청 방법, 저녁·주말 강좌', '@lec/']] : []),
  ...(TIME ? [[/시간표|첫차|막차|기차|열차|ktx|srt|오송역|조치원역|수서|고속버스|서울가는|터미널/, '열차·고속버스 시간표', '오송역·조치원역·세종터미널, 가는 차와 오는 차', '@time/']] : []),
+ ...(CBUS ? [[/버스|brt|비알티|환승|막차|첫차|배차|분실물/, '세종 버스 노선·첫차·막차·요금', '번호별 정류장 순서, 배차 간격, 환승, 분실물', '@bus/']] : []),
  ...(MOVE ? [[/이전기관|기관 ?이전|공공기관|중앙행정기관|한국은행|한은|예금보험|신용회복|서민금융|금융위|감사원|경찰청|외교부|통일부|국방부|법무부|성평등|인권위|공수처|방미통위|방송미디어|개인정보보호위|재외동포청|행정수도/, '세종으로 오는 공공기관·중앙행정기관', '명단, 인원, 이전 시기', '@move/']] : []),
  ...(NEWY ? [[/새해|2027|달라지|바뀌는|여민전|지역화폐|종이팩|우유팩|멸균팩|최저임금|국민연금|장애인등록증|복지카드|혼인지원/, '2027년 세종에서 달라지는 것', '여민전, 이응패스, 종이팩, 육아 지원', '@2027/']] : []),
  [/여권/, '여권 발급', '준비물·수수료·온라인 재발급 · 세종시청 안내', SJ + 'life/sub01_010109.do'],
@@ -1268,7 +1272,7 @@ function fRun(raw) {
   const strong = O.length > 0;
   // 버스 노선 번호
   const bn = ws.map(t => t.replace(/번?(버스)?$/, '')).filter(t => /^([a-z]{0,3}\d+)$/.test(t)), BR = [...new Map((D.bus?.r || []).filter(r => bn.some(t => nq(r.no) == t || nq(r.no).startsWith(t + '순환') || nq(r.no).startsWith(t + '터미널'))).map(r => [r.no + r.s + r.e, r])).values()];
-  sec('버스 노선', BR.slice(0, 4).map(r => link(`${r.no}번 ${r.tp}`, `${r.s} → ${r.e} · 기점 첫차 ${nt(r.f) || '–'} · 막차 ${nt(r.l) || '–'}`, '#/교통')));
+  sec('버스 노선', BR.slice(0, 4).map(r => link(`${r.no}번 ${r.tp}`, `${r.s} → ${r.e} · 기점 첫차 ${nt(r.f) || '–'} · 막차 ${nt(r.l) || '–'}`, CBUS && /^[a-z0-9]+$/i.test(r.no.replace(/\(.*/, '')) ? '@bus/' + r.no.replace(/\(.*/, '') + '/' : '#/교통')));
   // 강좌: 모집 중 먼저, 고른 동 먼저
   const lo = x => (x.d == (dn || my) ? 0 : 4) + LCO.indexOf(x.st), LC = (D.lec?.k || []).filter(x => hit(x.n) && (!dn || x.d == dn)).sort((a, b) => lo(a) - lo(b));
   sec(`복컴 강좌 ${LC.length}개`, LC.slice(0, 3).map(x => link(`${x.n} · ${x.d}`, `${x.dy} ${x.tm}${x.fee && !(LEC && x.d == '전의면') ? ' · ' + x.fee : ''} · ${!lot(x) && x.ap && x.ap[0] >= x.ap[1] && x.st == '모집 중' ? '정원 참' : x.st}`, '#/센터', () => { route.k = '센터'; lcd = x.d; lcs = '전체'; lcq = x.n; })));
