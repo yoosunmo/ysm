@@ -443,6 +443,10 @@ const CBUS = true;
 // 쓰레기 버리는 법(trash/): 12/24 대표님 공개 승인, 끄려면 TRASH = false (깃허브_올리기.py TRASH_PAGES 도 함께)
 const TRASH = true;
 const trashLink = () => TRASH ? pgLink('trash/', '쓰레기 버리는 법', '대형폐기물 수수료, 크린넷, 봉투 가격, 폐가전 무료 수거') : '';
+// 유치원 페이지(kid/): 12/24 대표님 공개 승인, 끄려면 KID = false (깃허브_올리기.py KID_PAGES, 자료만들기.py KFIX 도 함께). 시험은 주소에 ?kid=1
+const KID = true;
+const KADD = Date.now() < Date.parse('2027-02-13T00:00:00+09:00') ? '추가모집 안내, ' : '';
+const kidLink = () => KID ? pgLink('kid/', '세종 유치원 찾기', KADD + '저녁 7시까지 여는 곳, 통학차량, 특수학급') : '';
 const cbusLink = () => CBUS ? pgLink('bus/', '세종 버스 노선·첫차·막차', '번호로 찾는 노선, 정류장 순서, 요금, 환승, 분실물') : '';
 // 시청 누리집 자동 수집: 12/23 대표님 결정으로 시의 허락을 받을 때까지 멈춤(시청수집.py). 멈춘 동안 강좌·고시·지원 사업은 마지막 조회 날짜를 크게 알린다
 const CITY = false;
@@ -497,7 +501,7 @@ function playBlock(cur) {
 function kids() {
   const K = D.kinder.k, ds = [...new Set(K.map(x => x.d))].sort((a, b) => (a == '읍·면') - (b == '읍·면') || a.localeCompare(b)), cur = kd && ds.includes(kd) ? kd : ds.includes(my) ? my : ds[0], L = K.filter(x => x.d == cur);
   const tot = L.reduce((a, x) => [a[0] + x.cap, a[1] + x.now], [0, 0]);
-  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['아이 키우기']])}${ph('c6', '아이 키우기', '동네 유치원의 정원과 지금 다니는 아이 수, 운영 시간, 연락처, 그리고 놀이터를 한 화면에.')}${babyLink()}${nearBlock('유치원', K, my, x => x.t)}
+  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['아이 키우기']])}${ph('c6', '아이 키우기', '동네 유치원의 정원과 지금 다니는 아이 수, 운영 시간, 연락처, 그리고 놀이터를 한 화면에.')}${kidLink()}${babyLink()}${nearBlock('유치원', K, my, x => x.t)}
   <div class="chips" style="margin-bottom:16px">${ds.map(d => `<button class="chip ${d == cur ? 'on' : ''}" data-kd="${h(d)}">${h(d)} ${K.filter(x => x.d == d).length}</button>`).join('')}</div>
   <div class="kpis" style="margin-bottom:16px"><div class="kpi"><small>${h(cur)} 유치원</small><b class="num">${L.length}곳</b></div><div class="kpi"><small>정원 합계</small><b class="num">${tot[0].toLocaleString()}명</b></div><div class="kpi"><small>다니는 아이</small><b class="num">${tot[1].toLocaleString()}명</b></div><div class="kpi"><small>남은 자리 어림</small><b class="num">${Math.max(0, tot[0] - tot[1]).toLocaleString()}명</b></div></div>
   <div class="list">${L.map(x => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px"><span><b>${h(x.n)}</b><small>${h(x.t)} · ${h(x.a.replace('세종특별자치시 ', ''))}</small></span><span class="r num"><b>${x.now}/${x.cap}명</b><small>다니는 아이/정원 · ${x.cl}학급</small></span></div><div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--mut)"><span>운영 ${h(x.h || '–')}</span>${x.tel ? `<a href="tel:${h(x.tel)}" style="color:var(--ink);text-decoration:underline">${h(x.tel)}</a>` : ''}${x.hp && /^https?:/.test(x.hp) ? `<a href="${h(x.hp)}" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">누리집</a>` : ''}</div></div>`).join('')}</div>
@@ -1174,6 +1178,7 @@ const LIFE = [
  [/복컴|강좌|문화센터|주민자치/, '복합커뮤니티센터 강좌', '동마다 모집 중인 강좌', '#/센터'],
  [/청약|분양|당첨/, '청약·분양 달력', '공고·접수·발표 날짜', '#/청약'],
  [/급식/, '학교 급식', '학교를 누르면 점심 메뉴', '#/학교'],
+ ...(KID ? [[/유치원|추가모집|처음학교로|유보통합|병설|단설/, '세종 유치원 찾기', KADD + '운영 시간, 통학차량, 특수학급', '@kid/']] : []),
  [/유치원/, '유치원', '정원·다니는 아이·운영 시간', '#/아이'],
  [/놀이터/, '놀이터', '공원·단지·실내', '#/아이'],
  [/공원|산책|둘레길/, '공원·산책길', '동네 공원과 둘레길 코스', '#/공원'],
