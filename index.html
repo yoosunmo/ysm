@@ -439,6 +439,9 @@ const newyLink = () => NEWY ? pgLink('2027/', '2027년 세종에서 달라지는
 // 세종으로 오는 기관(move/): 12/24 대표님 공개 승인 (끄려면 깃허브_올리기.py MOVE_PAGES 도 함께)
 const MOVE = true;
 const moveLink = () => MOVE ? pgLink('move/', '세종으로 오는 공공기관·중앙행정기관', '12월 23일 발표 27곳과 10월 발표 44곳, 명단과 시기') : '';
+// 겨울방학 프로그램(winter/): 12/26 준비, 끄려면 WINTER = false (깃허브_올리기.py WINTER_PAGES, 도서관페이지.py WIN 도 함께). 2월 28일 뒤에는 저절로 숨는다
+const WINTER = new Date(Date.now() + 324e5).toISOString().slice(0, 10) <= '2027-02-28';
+const winterLink = () => WINTER ? pgLink('winter/', '세종 겨울방학 프로그램', '독서교실, 안전체험, 국립어린이박물관 접수 일정') : '';
 // 세종 버스 노선 페이지(bus/): 12/24 대표님 공개 승인, 끄려면 CBUS = false (깃허브_올리기.py BUS_PAGES 도 함께)
 const CBUS = true;
 // 쓰레기 버리는 법(trash/): 12/24 대표님 공개 승인, 끄려면 TRASH = false (깃허브_올리기.py TRASH_PAGES 도 함께)
@@ -502,7 +505,7 @@ function playBlock(cur) {
 function kids() {
   const K = D.kinder.k, ds = [...new Set(K.map(x => x.d))].sort((a, b) => (a == '읍·면') - (b == '읍·면') || a.localeCompare(b)), cur = kd && ds.includes(kd) ? kd : ds.includes(my) ? my : ds[0], L = K.filter(x => x.d == cur);
   const tot = L.reduce((a, x) => [a[0] + x.cap, a[1] + x.now], [0, 0]);
-  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['아이 키우기']])}${ph('c6', '아이 키우기', '동네 유치원의 정원과 지금 다니는 아이 수, 운영 시간, 연락처, 그리고 놀이터를 한 화면에.')}${kidLink()}${babyLink()}${nearBlock('유치원', K, my, x => x.t)}
+  return `<div class="wrap page">${crumb([['동네', '#/동네'], ['아이 키우기']])}${ph('c6', '아이 키우기', '동네 유치원의 정원과 지금 다니는 아이 수, 운영 시간, 연락처, 그리고 놀이터를 한 화면에.')}${winterLink()}${kidLink()}${babyLink()}${nearBlock('유치원', K, my, x => x.t)}
   <div class="chips" style="margin-bottom:16px">${ds.map(d => `<button class="chip ${d == cur ? 'on' : ''}" data-kd="${h(d)}">${h(d)} ${K.filter(x => x.d == d).length}</button>`).join('')}</div>
   <div class="kpis" style="margin-bottom:16px"><div class="kpi"><small>${h(cur)} 유치원</small><b class="num">${L.length}곳</b></div><div class="kpi"><small>정원 합계</small><b class="num">${tot[0].toLocaleString()}명</b></div><div class="kpi"><small>다니는 아이</small><b class="num">${tot[1].toLocaleString()}명</b></div><div class="kpi"><small>남은 자리 어림</small><b class="num">${Math.max(0, tot[0] - tot[1]).toLocaleString()}명</b></div></div>
   <div class="list">${L.map(x => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px"><span><b>${h(x.n)}</b><small>${h(x.t)} · ${h(x.a.replace('세종특별자치시 ', ''))}</small></span><span class="r num"><b>${x.now}/${x.cap}명</b><small>다니는 아이/정원 · ${x.cl}학급</small></span></div><div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--mut)"><span>운영 ${h((x.h || '–').replace(/(\d+)시\s*(\d+)분/g, '$1:$2'))}</span>${x.tel ? `<a href="tel:${h(x.tel)}" style="color:var(--ink);text-decoration:underline">${h(x.tel)}</a>` : ''}${x.hp && /^https?:/.test(x.hp) ? `<a href="${h(x.hp)}" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">누리집</a>` : ''}</div></div>`).join('')}</div>
@@ -696,7 +699,7 @@ function evPage() {
   const KS = ['전체', ...['음악·콘서트', '연극·뮤지컬', '전시', '축제·행사', '기타 공연'].filter(k => K.some(e => evKind(e) == k))];
   const F = K.filter(e => evf == '전체' || evKind(e) == evf), W = F.filter(e => e.s <= wk), L = F.filter(e => e.s > wk);
   const MO = {}; L.forEach(e => (MO[e.s.slice(0, 6)] = MO[e.s.slice(0, 6)] || []).push(e));
-  return `<div class="wrap page">${crumb([['행사·축제']])}${ph('c6', '행사·축제', '세종에서 열리는 공연·전시·축제를 날짜순으로 봅니다.')}
+  return `<div class="wrap page">${crumb([['행사·축제']])}${ph('c6', '행사·축제', '세종에서 열리는 공연·전시·축제를 날짜순으로 봅니다.')}${winterLink()}
   <div class="chips" style="margin-bottom:12px">${KS.map(k => `<button class="chip ${evf == k ? 'on' : ''}" data-evf="${h(k)}">${h(k)}</button>`).join('')}</div>
   <div class="sec" style="margin-top:0"><h2>이번 주 <small style="font-size:14px;color:var(--mut);font-weight:500">오늘부터 7일</small></h2><div class="list">${W.map(e => evRow(e, t0)).join('') || '<p style="color:var(--mut)">이번 주에 등록된 행사가 없습니다.</p>'}</div></div>
   ${Object.keys(MO).map(m => `<div class="sec"><h2>${+m.slice(4)}월${m.slice(0, 4) != t0.slice(0, 4) ? ` <small style="font-size:14px;color:var(--mut);font-weight:500">${m.slice(0, 4)}년</small>` : ''}</h2><div class="list">${MO[m].map(e => evRow(e, t0)).join('')}</div></div>`).join('')}
@@ -1159,6 +1162,7 @@ const LIFE = [
  [/출산|임신|임산부|산모|육아|양육|첫만남|아이맞이|산후|신생아/, '임신·출산·육아 지원 모음', '세종시와 정부 지원금, 2027년에 바뀌는 내용', '@baby/'],
  [/어린이집/, '어린이집 현황', '세종시청에서 동·유형별로 찾기, 입소대기 신청은 아이사랑', SJ + 'prog/daycareCenter/life/sub03_0101/list.do'],
  [/주차/, '공영주차장', '위치·주차 칸 수·요금 · 세종시청 안내', SJ + 'life/sub02_0503.do'],
+ ...(WINTER ? [[/겨울|방학|독서교실|안전체험|세이프티|어린이박물관|꿈틀|체험/, '세종 겨울방학 프로그램', '독서교실, 안전체험, 국립어린이박물관 접수 일정', '@winter/']] : []),
  ...(BOOK ? [[/도서관|책빌|열람실|독서실|책이음|상호대차/, '도서관 여는 시간', '오늘·토요일·일요일에 여는 도서관, 책 빌리는 방법', '@book/']] : []),
  [/도서관|책빌/, '세종시립도서관', '도서관별 안내와 책 찾기 · 도서관 누리집', 'https://lib.sejong.go.kr/'],
  ...(SWIM ? [[/수영|아쿠아/, '수영장 자유수영 시간', '오늘·주말·공휴일에 여는 곳과 요금', '@swim/'], [/스케이트|스케이팅|빙상|아이스링크/, '반다비빙상장 스케이트 시간', '날짜별 자유 스케이팅 시간과 요금', '@swim/ice/']] : [[/수영/, '보람수영장·조치원수영장', '세종시설관리공단 예약 누리집에서 신청', 'https://onestop.sjfmc.or.kr/']]),
