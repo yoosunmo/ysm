@@ -108,6 +108,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(
 .tday{display:block;text-decoration:none;color:var(--ink);gap:0}.tday .tt{margin-bottom:4px}.tday .tt b{font-size:18px}.tday .tt span{font-size:16px;font-weight:700;color:var(--coral)}.tday .tl{display:flex;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.tday .tl span{flex:0 0 72px;font-size:16px;font-weight:600;color:var(--ink);opacity:.85}.tday .tl b{font-size:20px;font-weight:800;line-height:1.3;min-width:0;overflow-wrap:anywhere}
 .dday{display:inline-block;font:800 12px Outfit,sans-serif;color:#fff;background:var(--coral);border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
 .dchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;width:100%;max-width:560px;padding:2px 0 6px;text-align:left}.dchips::-webkit-scrollbar{display:none}.dchips .chip{flex:none}
+.dar{position:relative}.dar .dchips{max-width:none;margin:0!important}.dar>button{position:absolute;top:0;bottom:4px;width:60px;border:0;padding:0;display:flex;align-items:center;cursor:pointer;z-index:1}.dar>button[hidden]{display:none}.dar>button i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.18)}.dar>button svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.dar .pv{left:0;background:linear-gradient(90deg,var(--bg) 60%,transparent)}.dar .nx{right:0;justify-content:flex-end;background:linear-gradient(270deg,var(--bg) 60%,transparent)}
 .hint{font-size:14px;color:var(--coral);font-weight:700;margin:18px 0 8px;width:100%;max-width:560px;text-align:left}
 .askh{font-size:12px;color:var(--mut);margin-top:6px;width:100%;max-width:560px;text-align:left}
 .bd{display:inline-block;font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;margin-left:4px;vertical-align:1px;background:var(--c3);color:var(--on)}.bd.wk{background:var(--c6)}.bd.ad{background:var(--coral);color:#fff}.bd.rc{background:var(--c7)}
@@ -1340,7 +1341,8 @@ function route() {
   $('#v').innerHTML = html; nav(k == '단지' || k == '동' ? '부동산' : SUB[k]?.[0] || k);
   document.title = (k ? (k == '광고안내' ? '광고·추천 표시 원칙' : k == '단지' ? BY[v]?.n || '' : k == '동' ? v : k) + ' · ' : '') + 'YSM · Your Sejong Map';
   const hq = $('#hq'); if (hq) { hq.onkeydown = e => { if (e.key == 'Enter') ask(hq.value); }; $('#hqb').onclick = () => ask(hq.value); }
-  document.querySelectorAll('.dchips').forEach(w => { const o = w.querySelector('.on'); if (o) w.scrollLeft = o.offsetLeft - w.offsetLeft - 40; });
+  if (DARW) dongArrows();
+  document.querySelectorAll('.dchips').forEach(w => { const o = w.querySelector('.on'); if (o) w.scrollLeft = o.offsetLeft - w.offsetLeft - (DARW ? 64 : 40); });
   const bt = $('#bt'), bdg = $('#bdg'); if (bt) { const sv = () => { const B = store.get('brief', {t: '07:00', d: my, on: {날씨: true, 급식: false, '청약 마감': true, 행사: false}}); B.t = bt.value; B.d = bdg.value; store.set('brief', B); toast('이 기기에 저장했습니다'); }; bt.onchange = sv; bdg.onchange = sv; }
   const aq = $('#aq'); if (aq) aq.oninput = () => { const q = aq.value.replace(/\s/g, ''); $('#ahit').innerHTML = q ? D.sise.cx.filter(c => (c.d + c.n).replace(/\s/g, '').includes(q)).sort((a, b) => deals(b) - deals(a)).slice(0, 12).map(aptRow).join('') || '<p>찾는 아파트가 없습니다.</p>' : ''; };
   typeIn('gvq', R[k], q => { gvq = q; gvn = 40; });
@@ -1350,6 +1352,18 @@ function route() {
   if (k == '교통' && window.TR) $('#tr').innerHTML = window.TR();
   if (k == '') { homeDots(); dongPager(); }
   if (k == '지도') mapInit();
+}
+// 동 고르는 줄(가게·맛집·인구·강좌): 옆에 동이 더 있으면 화살표를 보인다. 컴퓨터 마우스로는 옆으로 밀 수가 없어 다른 동을 못 고르던 것(12/26 대표님). 12/26 대표님 공개 승인, 끄려면 DARW = false
+const DARW = true;
+function dongArrows() {
+  document.querySelectorAll('.chips.dchips').forEach(w => {
+    const o = document.createElement('div'); o.className = 'dar'; o.style.margin = w.style.margin || '0 0 12px'; w.before(o); o.append(w);
+    const mk = (c, t, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.setAttribute('aria-label', t); b.innerHTML = `<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></i>`; o.append(b); return b; };
+    const p = mk('pv', '앞쪽 동 보기', 'M15 5l-7 7 7 7'), n = mk('nx', '다른 동 더 보기', 'M9 5l7 7-7 7');
+    const up = () => { p.hidden = w.scrollLeft < 4; n.hidden = w.scrollLeft + w.clientWidth > w.scrollWidth - 4; };
+    const mv = k => w.scrollBy({left: k * Math.max(120, w.clientWidth - 130), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    p.onclick = () => mv(-1); n.onclick = () => mv(1); w.onscroll = up; new ResizeObserver(up).observe(w); up();
+  });
 }
 function dongPager() {
   const g = $('#dpg'); if (!g) return; const C = [...g.children], step = () => C[0].offsetWidth + 14;
