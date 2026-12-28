@@ -97,6 +97,9 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(
 .skb input{width:100%;border:0;outline:0;background:none;padding:20px 22px;font-size:18px;border-bottom:1px solid var(--line)}
 .skr{max-height:60vh;overflow:auto;padding:8px}.skr h4{margin:12px 12px 6px;font-size:12px;color:var(--mut)}.skr a{display:flex;justify-content:space-between;gap:12px;padding:12px;border-radius:10px}.skr a:hover,.skr a.f{background:var(--bg2)}.skr small{color:var(--mut)}
 .skr .s2{display:block;margin-top:2px;font-size:13px}.skr .go{flex:none;align-self:center;color:var(--mut);font-size:14px}.skm{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-radius:10px}.skm>span:first-child{min-width:0;overflow-wrap:anywhere}.skm small{display:block;margin-top:3px;font-size:13px}.skm .lk{display:flex;gap:6px;flex:none}.skr .skm .lk a{padding:10px 12px;border:1px solid var(--line);font-size:14px;font-weight:600}.skn{padding:4px 12px 8px;font-size:13px;color:var(--mut)}.skb2{display:block;margin:4px 12px 8px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}.skc{display:flex;flex-wrap:wrap;gap:8px;padding:4px 12px 8px}
+/* 물어보기 */
+.chat{max-width:760px;padding-bottom:24px;display:flex;flex-direction:column;min-height:calc(100dvh - 140px)}.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.ch h1{font-size:clamp(30px,4vw,44px);font-weight:800}#clog{flex:1;display:flex;flex-direction:column;gap:12px}.cq{align-self:flex-end;max-width:85%;background:var(--ink);color:var(--bg);border-radius:18px 18px 4px 18px;padding:12px 16px;font-size:16px;font-weight:600;overflow-wrap:anywhere;margin-top:8px}.ca.skr{max-height:none;overflow:visible;background:var(--bg2);border-radius:4px 18px 18px 18px;padding:8px 6px}.ca.skr h4{font-size:14px;color:var(--ink)}.ca.skr a:hover{background:var(--bg)}.cc{display:flex;gap:8px;padding:4px 10px 8px}.cc>div{flex:1;min-width:0;border-radius:14px;padding:14px;color:var(--on)}.cc small{display:block;font-size:13px;color:inherit!important;opacity:.85}.cc b{display:block;font-size:clamp(15px,4.8vw,20px);font-weight:800;margin:3px 0;letter-spacing:-.03em}.ce p{color:var(--mut);margin-bottom:12px;padding:0 12px;font-size:16px}#clog .skc{padding:4px 0}
+.cbar{position:sticky;bottom:12px;display:flex;gap:8px;margin-top:20px;background:var(--bg);padding:8px 0}.cbar input{flex:1;min-width:0;min-height:52px;border:1.5px solid var(--ink);border-radius:16px;background:var(--card);color:inherit;padding:0 16px;font:inherit;font-size:16px}.cbar .btn{min-height:52px}.cmic{flex:none;width:52px;height:52px;border-radius:16px;background:var(--coral);color:#111;display:grid;place-items:center;cursor:pointer;border:0}.cmic[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}.cnote{padding:4px 0 0!important}@media(max-width:900px){.cbar{bottom:calc(66px + env(safe-area-inset-bottom))}.chat{padding-top:24px}}
 .enter{animation:up .6s cubic-bezier(.23,1,.32,1) both}.e2{animation-delay:.08s}.e3{animation-delay:.16s}
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -143,6 +146,11 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(
 <div class="sk" id="sk" role="dialog" aria-modal="true" aria-label="찾기"><div class="skb"><input id="skq" placeholder="아파트, 동, 학교, 메뉴 이름" autocomplete="off" aria-label="찾을 말"><div class="skr" id="skr"></div></div></div>
 <script>
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
+// 물어보기와 가벼운 첫 화면(12/28 만듦). 대표님 '공개해' 뒤 true. 그 전에는 내 컴퓨터에서 ?chat=1 로만 보인다
+const CHAT = false || (location.hostname == 'localhost' && /[?&]chat=1/.test(location.search));
+// 응급실은 외래 진료 시간으로 거르지 않는다(12/28 검수). 공개 전 false
+const ERFIX = false || CHAT || (location.hostname == 'localhost' && /[?&]er=1/.test(location.search));
+const PIC = u => CHAT ? `src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-s="${h(u)}"` : `src="${h(u)}"`;
 const won = v => { const a = Math.floor(v / 1e4), b = Math.round(v % 1e4); return (a ? a + '억' : '') + (a && b ? ' ' : '') + (b || !a ? b.toLocaleString() + '만' : '') + '원'; };
 const day = n => { n = String(n); return `${n.slice(2, 4)}.${+n.slice(4, 6)}.${+n.slice(6)}`; }, ymd = n => { n = String(n); return `${n.slice(0, 4)}.${n.slice(4, 6)}.${n.slice(6)}`; };
 const py = a => Math.round(a / 3.3058 * 10) / 10, P = {3: '3개월', 6: '6개월', 12: '1년'};
@@ -247,7 +255,7 @@ const go = u => { if (location.hash == u) route(); else location.hash = u; };
 let NB = 0;
 function nav(cur) {
   $('#nav').innerHTML = M.map(m => `<a href="#/${m.k}" class="${cur == m.k ? 'on' : ''}">${m.k}</a>`).join('');
-  const T = [['홈', '#/', 'M3 11l9-7 9 7v9H3z'], ['지도', '#/지도', 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14'], ['맛집', '#/맛집', 'M7 3v8a2 2 0 0 0 4 0V3 M9 11v10 M17 3c-2 0-3 2-3 6s1 5 3 5v7'], ['저장', '#/저장', 'M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z'], ['전체', '#/전체', 'M4 6h16M4 12h16M4 18h16']];
+  const T = [['홈', '#/', 'M3 11l9-7 9 7v9H3z'], ['지도', '#/지도', 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14'], CHAT ? ['물어보기', '#/물어보기', 'M4 5h16v11H10l-5 4v-4H4z'] : ['맛집', '#/맛집', 'M7 3v8a2 2 0 0 0 4 0V3 M9 11v10 M17 3c-2 0-3 2-3 6s1 5 3 5v7'], ['저장', '#/저장', 'M12 21s-7-4.4-9.3-9A5.2 5.2 0 0 1 12 6.3 5.2 5.2 0 0 1 21.3 12C19 16.6 12 21 12 21z'], ['전체', '#/전체', 'M4 6h16M4 12h16M4 18h16']];
   $('#tab').innerHTML = T.map(([t, u, d]) => u ? `<a href="${u}" class="${(cur || '홈') == t || decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/')[0] == t ? 'on' : ''}" style="position:relative">${icon(d, 22)}${t}${t == '저장' && D && (NB = new Set(newAll().map(x => x.c.id)).size) ? `<i class="nb" aria-label="새 거래 ${NB}곳">${NB}</i>` : ''}</a>` : `<button data-sk>${icon(d, 22)}${t}</button>`).join('');
 }
 
@@ -318,7 +326,7 @@ function home() {
    <p class="src" style="margin-top:12px">배정 학교는 ${h(my)} 아파트가 배정된 학교 수 · 유치원·병원·약국·공원·운동 시설은 ${h(my)} 중심에서 가장 가까운 곳까지 직선거리(공원 자료는 70곳뿐이라 더 가까운 공원이 빠졌을 수 있음) · 놀이터·정류장은 ${h(my)} 주소 기준 · 각 화면의 출처·기준일 따름</p></section>
   <section class="screen wrap">${openBlock(my)}</section>
   ${GO.length ? `<section class="screen wrap"><p class="eyebrow">사진: 한국관광공사</p><h2 style="font-size:clamp(28px,3.4vw,42px);font-weight:800">이번 주말 어디 갈까</h2>
-   <div class="hs" style="margin-top:18px;gap:12px">${GO.map(g => `<a class="gcard" href="${h(mapUrl(g.n, g.la, g.lo))}" target="_blank" rel="noopener"><img src="${h(g.img)}" alt="" loading="lazy"><div><b>${h(g.n)}</b><small>${h(g.c || g.g)} · ${h(g.d)}</small></div></a>`).join('')}</div>
+   <div class="hs" style="margin-top:18px;gap:12px">${GO.map(g => `<a class="gcard" href="${h(mapUrl(g.n, g.la, g.lo))}" target="_blank" rel="noopener"><img ${PIC(g.img)} alt="" loading="lazy"><div><b>${h(g.n)}</b><small>${h(g.c || g.g)} · ${h(g.d)}</small></div></a>`).join('')}</div>
    <p style="margin-top:16px"><a class="btn ghost" href="#/가볼">가볼 곳 ${D.go.k.length}곳 모두 보기 →</a></p></section>` : ''}
   <section class="screen wrap"><div class="week"><div><h2 style="font-size:clamp(26px,3vw,36px);font-weight:800">이번 주 세종</h2><p style="margin-top:8px;opacity:.8">${h(n.asof)} 정리 · 공고·회의록·보도자료·기사 확인</p>
    ${AP ? `<p style="margin-top:14px;font-weight:700">다음 청약 일정 · ${h(AP[0].slice(5).replace('-', '/'))} ${h(AP[1])}</p><p style="opacity:.8;font-size:14px">${h(AP[2])}</p>` : ''}
@@ -588,7 +596,7 @@ function goPage() {
   const O = ['자연관광', '역사관광', '체험관광', '문화관광', '레저스포츠', '숙박'], oi = g => (O.indexOf(g) + 1 || 99), gs = [...new Set(G.k.map(x => x.g).filter(Boolean))].sort((a, b) => oi(a) - oi(b)), L = G.k.filter(x => gog == '전체' || x.g == gog).sort((a, b) => oi(a.g) - oi(b.g) || (b.img ? 1 : 0) - (a.img ? 1 : 0) || a.n.localeCompare(b.n, 'ko'));
   return `<div class="wrap page">${crumb([['동네', '#/동네'], ['가볼 곳']])}${ph('c7', '가볼 곳', '세종의 관광지·문화시설·체험·자연 명소. 사진과 주소, 전화, 지도 바로가기.')}
   <div class="chips" style="margin-bottom:12px">${['전체', ...gs].map(g => `<button class="chip ${g == gog ? 'on' : ''}" data-gog="${h(g)}">${h(g)} ${g == '전체' ? G.k.length : G.k.filter(x => x.g == g).length}</button>`).join('')}</div>
-  <div class="list">${L.map(x => `<div class="row" style="align-items:center">${x.img ? `<img src="${h(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none" onerror="this.remove()">` : ''}<span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${h(x.n)}</b><small>${h(x.c || x.t)} · ${h(x.d)} · ${h(x.a)}${x.img ? ' · 사진: 한국관광공사' : ''}</small><small style="margin-top:4px">${x.tel ? `<a href="tel:${h(x.tel.replace(/[^0-9-]/g, ''))}" style="text-decoration:underline">${h(x.tel)}</a> · ` : ''}<a href="${h(mapUrl(x.n, x.la, x.lo))}" target="_blank" rel="noopener" style="text-decoration:underline">지도 ↗</a></small></span></div>`).join('')}</div>
+  <div class="list">${L.map(x => `<div class="row" style="align-items:center">${x.img ? `<img ${PIC(x.img)} alt="" loading="lazy" referrerpolicy="no-referrer" style="width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none" onerror="this.remove()">` : ''}<span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>${h(x.n)}</b><small>${h(x.c || x.t)} · ${h(x.d)} · ${h(x.a)}${x.img ? ' · 사진: 한국관광공사' : ''}</small><small style="margin-top:4px">${x.tel ? `<a href="tel:${h(x.tel.replace(/[^0-9-]/g, ''))}" style="text-decoration:underline">${h(x.tel)}</a> · ` : ''}<a href="${h(mapUrl(x.n, x.la, x.lo))}" target="_blank" rel="noopener" style="text-decoration:underline">지도 ↗</a></small></span></div>`).join('')}</div>
   <p class="src">${h(G.src)} · ${h(G.asof).replace(/-/g, '.')} 조회 · 세종(법정동 코드 36110)으로 등록된 관광지·문화시설·레포츠 ${G.k.length}곳 · 분류는 관광공사 분류 그대로 · 사진은 공공누리 1·3유형만 고치지 않고 싣고 출처 표시 · 운영 시간·요금은 가기 전에 확인.</p></div>`;
 }
 function park() {
@@ -960,7 +968,7 @@ function transit() {
 
 // ───── 기타
 function all() {
-  const G = [['부동산', [['부동산', '동별 시세·단지'], ['청약', '분양 공고·청약 날짜']]], ['동네', [['지도', '세종 지도·내 장소'], ['아이', '유치원'], ['학교', schName], ['병원', '연락처·운영 시간'], ['공원', '공원 시설·둘레길'], ['가볼', '가볼 곳'], ['운동', '운동 시설'], ['인구', '동별 인구'], ['센터', '주민자치 강좌']]], ['교통', [['교통', '정류장·시간표']]], ['가게', [['가게', '업종별 가게']]], ['소식·행사', [['소식', '이번 주 세종'], ['시청', '고시·공고'], ['행사', '축제·공연']]], ['기타', [['저장', '저장한 단지'], ['출처', '자료 출처·기준일'], ['맛집', '동네 가게'], ['브리핑', '오늘 아침 한 화면'], ['광고안내', '광고·추천 표시 원칙']]]];
+  const G = [['부동산', [['부동산', '동별 시세·단지'], ['청약', '분양 공고·청약 날짜']]], ['동네', [['지도', '세종 지도·내 장소'], ['아이', '유치원'], ['학교', schName], ['병원', '연락처·운영 시간'], ['공원', '공원 시설·둘레길'], ['가볼', '가볼 곳'], ['운동', '운동 시설'], ['인구', '동별 인구'], ['센터', '주민자치 강좌']]], ['교통', [['교통', '정류장·시간표']]], ['가게', [['가게', '업종별 가게']]], ['소식·행사', [['소식', '이번 주 세종'], ['시청', '고시·공고'], ['행사', '축제·공연']]], ['기타', [...(CHAT ? [['물어보기', '궁금한 것을 적어 묻기']] : []), ['저장', '저장한 단지'], ['출처', '자료 출처·기준일'], ['맛집', '동네 가게'], ['브리핑', '오늘 아침 한 화면'], ['광고안내', '광고·추천 표시 원칙']]]];
   return `<div class="wrap page">${crumb([['전체']])}<h1 style="font-size:clamp(30px,4vw,44px);font-weight:800;margin-bottom:24px">전체 메뉴</h1>${STANDALONE ? '' : '<button class="btn" data-ins style="margin:-8px 0 24px">폰 홈 화면에 추가 · 앱처럼 바로 열기</button>'}<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px">${G.map(([g, L]) => `<div><p class="eyebrow" style="margin-bottom:8px">${g}</p><div class="list">${L.map(([k, s]) => `<a class="row" href="#/${k}"><span><b>${({센터: '복합커뮤니티센터', 아이: '아이 키우기', 병원: '병원·약국', 공원: '공원·산책길', 청약: '청약·분양 달력', 가볼: '가볼 곳', 운동: '운동 시설', 가게: '가게·상권', 시청: '시청 공개 정보', 행사: '행사·축제', 저장: '저장한 것', 출처: '자료 출처', 브리핑: '아침 브리핑', 광고안내: '광고·추천 원칙'})[k] || k}</b><small>${s}</small></span><span>→</span></a>`).join('')}</div></div>`).join('')}</div><div class="sec" style="margin-top:36px"><h2 style="font-size:20px;font-weight:800">지도 앱</h2><p class="eyebrow" style="margin:4px 0 12px">장소의 '지도 ↗'를 누르면 이 앱으로 열립니다 · 이 기기에 기억</p><div class="chips">${[['naver', '네이버 지도'], ['kakao', '카카오맵']].map(([v, n]) => `<button class="chip${mapApp() == v ? ' on' : ''}" data-mapapp="${v}" aria-pressed="${mapApp() == v}">${n}</button>`).join('')}</div></div></div>`;
 }
 function savedPage() {
@@ -1227,11 +1235,11 @@ function fMed(k, dn, toks) {
   else if (dep) { L = H.filter(x => (x.g || []).includes(dep[0])); t = dep[0]; }
   else if (/병원|의원|진료/.test(k)) { L = H; t = '병원'; }
   else return null;
-  const cond = []; let day = null;
-  if (!byName.length) {
+  const cond = []; let day = byName.length && CHAT && fDay ? fDay[0] : null;
+  if (!byName.length && !(ERFIX && w == '응급실')) {
     if (/지금|현재|문연|열린|영업중|진료중/.test(k)) { L = L.filter(openNow); cond.push('지금 연 곳'); }
-    if (/야간|밤|늦게|저녁/.test(k)) { L = L.filter(isNight); cond.push('평일 하루라도 20시 이후까지'); day = 'n'; }
-    for (const [r, i, n] of F_DAY) if (r.test(k)) { L = L.filter(x => x.t[i]?.[0] && !x.r?.includes(i)); cond.push(n); day = i; }
+    if (/야간|밤|늦게|저녁/.test(k)) { const f = CHAT && fDay; L = L.filter(f ? x => x.t[f[0]]?.[1] >= '2000' && !x.r?.includes(f[0]) : isNight); cond.push(f ? '20시 이후까지' : '평일 하루라도 20시 이후까지'); day = 'n'; }
+    for (const [r, i, n] of CHAT && fDay ? [[/^/, ...fDay]] : F_DAY) if (r.test(k)) { L = L.filter(x => x.t[i]?.[0] && !x.r?.includes(i)); cond.push(n); day = i; }
     if (/주말|휴일/.test(k) && !/공휴일/.test(k)) { L = L.filter(isWkd); cond.push('주말'); day = 'w'; }
   }
   const base = dn || my, inD = x => x.d == dn || (F_EUP.includes(dn) && x.a.includes(dn)); let far = false, all = L;
@@ -1248,9 +1256,9 @@ function fMedHtml(M) {
   const one = (x, i, lab) => { const a = x.t[i] || []; return a[0] && !x.r?.includes(i) ? `${lab} ${hm(a[0])}~${hm(a[1])}` : `${lab} 신고된 시간 없음`; };
   const when = x => M.er ? '응급실 운영 신고 · 가기 전에 전화 확인' : M.day == 'w' ? one(x, 5, '토') + ' · ' + one(x, 6, '일') : typeof M.day == 'number' ? one(x, M.day, DAYN[M.day] + (M.day < 7 ? '요일' : '')) : one(x, tw, tw == 7 ? '공휴일' : '오늘') + (M.day == 'n' ? ' · 야간 ' + nights(x) : '');
   const area = x => x.d == '읍·면' ? F_EUP.find(e => x.a.includes(e)) || x.d : x.d;
-  const row = x => { const o = !M.er && openNow(x), tel = telNo(x.tel); return `<div class="skm"><span><b>${h(x.n)}</b>${medBadge(x)}<small>${h(area(x))}${M.km(x) < 900 ? ' · 약 ' + dist(M.km(x)) : ''} · ${h(when(x))}${o ? ' · <b style="color:var(--coral)">' + (x.k == '약국' ? '지금 영업 중' : '지금 진료 중') + '</b>' : ''}</small></span><span class="lk">${tel[1] ? `<a href="tel:${h(tel[1])}">전화</a>` : ''}<a href="${h(mapUrl(x.n, x.la, x.lo))}" target="_blank" rel="noopener">지도</a></span></div>`; };
+  const row = x => { const o = !M.er && !(CHAT && (typeof M.day == 'number' || M.day == 'w')) && openNow(x), tel = telNo(x.tel); return `<div class="skm"><span><b>${h(x.n)}</b>${medBadge(x)}<small>${h(area(x))}${M.km(x) < 900 ? ' · 약 ' + dist(M.km(x)) : ''} · ${h(when(x))}${o ? ' · <b style="color:var(--coral)">' + (x.k == '약국' ? '지금 영업 중' : '지금 진료 중') + '</b>' : ''}</small></span><span class="lk">${tel[1] ? `<a href="tel:${h(tel[1])}">전화</a>` : ''}<a href="${h(mapUrl(x.n, x.la, x.lo))}" target="_blank" rel="noopener">지도</a></span></div>`; };
   const head = `${M.dn && !M.far && !M.name ? h(M.dn) + ' ' : ''}${h(M.t)}${M.cond.length ? ' · ' + h(M.cond.join(' · ')) : ''} ${M.L.length}곳`;
-  return `<h4>${head} <span style="font-weight:400">· ${M.day == 'n' ? '오늘 20시 이후까지 여는 곳, ' : M.day == null && !M.er && !M.name ? '오늘 여는 곳, ' : ''}${M.key ? '이름에 과목이 든 곳, ' : ''}${h(M.base)}에서 가까운 순</span></h4>${M.far ? `<p class="skn">${h(M.dn)} 안에는 없어 가까운 곳을 보여 드립니다.</p>` : ''}${M.L.length ? M.L.slice(0, n).map(row).join('') + (M.L.length > n ? `<button class="skb2" data-fmore="1">${Math.min(M.L.length, 40) - n}곳 더 보기</button>` : '') : '<p class="skn">조건에 맞게 신고된 곳이 없습니다.</p>'}<p class="skn">기관이 신고한 ${/과$/.test(M.t) ? '진료 과목·' : ''}시간이라 가기 전에 전화로 확인하세요(${h(D.med.asof).replace(/-/g, '.')} 조회).${M.L.length > 40 && fMore ? ' 가까운 40곳까지 보입니다. <a href="#/병원" style="display:inline;padding:0;text-decoration:underline">병원·약국 화면에서 모두 보기</a>' : ''}</p>`;
+  return `<h4>${head} <span style="font-weight:400">· ${M.day == 'n' ? '오늘 20시 이후까지 여는 곳, ' : M.day == null && !M.er && !M.name ? '오늘 여는 곳, ' : ''}${M.key ? '이름에 과목이 든 곳, ' : ''}${h(M.base)}에서 가까운 순</span></h4>${M.far ? `<p class="skn">${h(M.dn)} 안에는 없어 가까운 곳을 보여 드립니다.</p>` : ''}${M.L.length ? M.L.slice(0, n).map(row).join('') + (M.L.length > n ? `<button class="skb2" data-fmore="1">${Math.min(M.L.length, 40) - n}곳 더 보기</button>` : '') : '<p class="skn">조건에 맞게 신고된 곳이 없습니다.</p>'}${ERFIX && M.er ? '<p class="skn">아이 진료가 되는지는 전화로 먼저 확인하세요. 위급하면 119에 전화하세요.</p>' : ''}<p class="skn">기관이 신고한 ${/과$/.test(M.t) ? '진료 과목·' : ''}시간이라 가기 전에 전화로 확인하세요(${h(D.med.asof).replace(/-/g, '.')} 조회).${M.L.length > 40 && fMore ? ' 가까운 40곳까지 보입니다. <a href="#/병원" style="display:inline;padding:0;text-decoration:underline">병원·약국 화면에서 모두 보기</a>' : ''}</p>`;
 }
 function fRun(raw) {
   FA = []; const k = nq(raw), O = [];
@@ -1324,6 +1332,144 @@ if (FIND) {
   }, true);
 }
 
+// ───── 물어보기 1차(12/28 대표님 "그렇게 진행해"): 묻고 답하는 화면. 새 자료·유료 AI 없이 YSM 자료 안에서만 답한다. 적은 말은 저장하거나 보내지 않음
+let CL = [], cprev = null, crec = null, fDay = null;
+const C_TIME = /^(지금|현재|오늘|내일|내일모레|모레|글피|[월화수목금]요일|[월화수목금]요일에|이번주|다음주|다음달|설날|설연휴|추석|연휴|명절|새해|신정|\d{1,2}월|\d{1,2}일|\d{1,2}월\d{1,2}일|밤|밤에|야간|저녁|저녁에|늦게|주말|주말에|토요일|토요일에|일요일|일요일에|공휴일|공휴일에|휴일|휴일에)$/;
+const C_PRICE = /^(시세|실거래|실거래가|집값|매매|매매가|전세|전세가|호가|가격)$/, C_SIZE = /^(아파트|평균|중간값|국평|\d+(㎡|제곱미터|평|평형|타입)?대?)$/;
+const C_CITY = [['서울', /서울/], ['용산', /용산/], ['수서', /수서|강남/], ['부산', /부산/], ['대전', /대전/], ['동대구', /대구/], ['광주송정', /광주/], ['목포', /목포/], ['여수EXPO', /여수/]];
+const cDongs = () => [...new Set([...DONGS(), ...F_EUP, ...Object.keys(D.med?.dc || {}).filter(d => /[동읍면]$/.test(d))])];
+// 물은 날이 며칠인지: 내일·모레·글피·요일을 날짜로 바꾸고, 공휴일이면 공휴일 시간(7)으로 본다
+function cDay(k) {
+  const n = KST(), w = (n.getDay() + 6) % 7, m = /([월화수목금토일])(요일|욜)/.exec(k), nw = /다음주/.test(k), md = /(\d{1,2})월(\d{1,2})일/.exec(k) || (/새해첫날|신정/.test(k) ? [0, 1, 1] : null), od = !md && /(^|[^\d월])(\d{1,2})일/.exec(k); let a = null;
+  if (md || od) {
+    const y = n.getFullYear(), t0 = new Date(y, n.getMonth(), n.getDate()), mo = md ? md[1] - 1 : n.getMonth(), da = +(md ? md[2] : od[2]); let d = new Date(y, mo, da);
+    if (d < t0) d = md ? new Date(y + 1, mo, da) : new Date(y, mo + 1, da);
+    if (d.getDate() != da) return {bad: 1}; a = Math.round((d - t0) / 864e5);
+  } else if (/글피/.test(k)) a = 3; else if (/모레/.test(k)) a = 2; else if (/내일/.test(k)) a = 1;
+  else if (m) { const i = '월화수목금토일'.indexOf(m[1]); a = nw ? 7 - w + i : (i - w + 7) % 7; }
+  else if (/다음주|이번주|다음달|\d월|설날|설연휴|추석|연휴|명절|새해/.test(k)) return {bad: 1};
+  if (a == null) return null;
+  const d = new Date(n.getFullYear(), n.getMonth(), n.getDate() + a), iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, i = (d.getDay() + 6) % 7, hol = HOL.includes(iso);
+  return {a, iso, i: hol ? 7 : i, hol, n: `${d.getMonth() + 1}월 ${d.getDate()}일 ${DAYN[i]}요일`};
+}
+// 말끝(은·는·요 …)은 뗀 말이 아는 낱말일 때만 뗀다. '가온'처럼 이름에 든 글자는 그대로
+function cWords(raw) {
+  const ds = cDongs(), known = t => F_STOP.test(t) || F_GEN.test(t) || C_TIME.test(t) || C_PRICE.test(t) || C_SIZE.test(t) || ds.includes(t) || DEPT.some(([, r]) => t.replace(r, '') == '') || /^(치과|한의원|소아과|응급실|열차|기차|ktx|srt|첫차|막차|날씨|미세먼지|오송역|조치원역|이응패스|여권|쓰레기|도서관|수영장)$/i.test(t) || t.length > 2 && D.sise.cx.some(c => nq(c.n).includes(nq(t)));
+  return raw.trim().replace(/[?!.,~]+/g, ' ').split(/\s+/).filter(t => t && !/^(그럼|그러면|그리고|혹시|근데|그런데|그럼요|어디가|열어|열어요|여나요|뭐야|뭐예요|보여줘|알려줘요|알려주세요|궁금해|궁금해요|언제|언제야|언제예요|몇시|몇시까지)$/.test(t)).map(t => { if (known(t)) return t; for (const e of ['에서는', '에는', '이요', '은요', '는요', '은', '는', '이', '가', '도', '을', '를', '요']) if (t.endsWith(e) && known(t.slice(0, -e.length))) return t.slice(0, -e.length); return t; });
+}
+function cAnswer(raw) {
+  raw = raw.replace(/(\d{1,2})\s*월\s*(\d{1,2})\s*일(에)?/, '$1월$2일').replace(/(^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$|은|는|에)/, '$1$2월$3일');
+  FA = []; fMore = 0;
+  if (/^(안녕|안녕하세요|하이|반가워요?|고마워요?|고맙습니다|감사합니다|감사해요)$/.test(nq(raw))) return {html: '<p class="skn" style="padding-top:6px">안녕하세요. 병원·약국, 아파트 시세, 열차, 날씨, 학교, 강좌처럼 세종 생활에서 궁금한 것을 물어보세요.</p>'};
+  const ds = cDongs(), W = cWords(raw), k = nq(W.join('')), pv = cprev;
+  if (!k) return {html: '<p class="skn" style="padding-top:6px">무엇이 궁금하신지 조금 더 적어 주세요. 예: 일요일에 여는 약국</p>'};
+  let dn = ds.find(d => k.includes(d)) || ds.find(d => d.length > 2 && W.includes(d.replace(/[동읍면]$/, ''))) || null;
+  const tm = W.filter(t => C_TIME.test(t)), sj = W.map(t => dn && t.includes(dn) ? t.replace(dn, '').replace(/^(에서|에)$/, '') : dn && t == dn.replace(/[동읍면]$/, '') ? '' : t).filter(t => t && !F_STOP.test(t) && !C_TIME.test(t));
+  // 열차
+  const city = C_CITY.find(([, r]) => r.test(k))?.[0], st = /조치원역/.test(k) || city && /조치원/.test(k) ? '조치원역' : /오송/.test(k) ? '오송역' : null, fl = /첫차|막차/.exec(k)?.[0], shop = /약국|병원|의원|치과|한의|내과|외과|안과|피부과|소아과|학원|마트|식당|버스|시세|맛집/.test(k);
+  if (/열차|기차|ktx|srt|무궁화|새마을|itx/.test(k) || !shop && (st && (city || !dn && sj.length <= 1) || pv?.tr && !dn && (city || fl) && sj.length <= 1)) return cTrain(nq(raw), city, fl, pv?.tr, raw);
+  // 날씨
+  if (/날씨|미세먼지|기온|우산|비와|비오|눈와|눈오/.test(k) || pv?.wx && !dn && !sj.length && tm.length) return cWeather(k);
+  // 앞 물음 이어 받기: 동이나 때만 바꿔 물으면 앞의 주제로 찾는다
+  let q = W.join(' '), note = '';
+  let S = sj, T = tm; const only = !sj.length && (dn || tm.length) && pv?.sj?.length;
+  const pr = sj.some(t => C_PRICE.test(t)) && sj.every(t => C_PRICE.test(t) || C_SIZE.test(t));
+  if (only) { S = pv.sj; if (!T.length) T = pv.tm; if (!dn) dn = pv.dn; q = [dn, ...T, ...S].filter(Boolean).join(' '); note = q; }
+  else if (pr && !dn && pv?.dn && pv.pr) { dn = pv.dn; note = dn + ' ' + sj.join(' '); }
+  else if (!dn && pv?.dn && W.length <= 2 && sj.length == 1 && (F_GEN.test(sj[0]) || DEPT.some(([, r]) => sj[0].replace(r, '') == '') || /^(치과|한의원)$/.test(sj[0]))) { dn = pv.dn; q = [dn, ...tm, ...sj].join(' '); note = q; }
+  const price = pr || only && pv.pr;
+  const ap = S.some(t => !F_GEN.test(t) && t.length > 2 && D.sise.cx.some(c => nq(c.n).includes(nq(t))));
+  cprev = {dn, sj: ap ? [] : S, tm: T, pr: price};
+  if (price) { const a = cPrice(dn || my, S, !dn); if (a) return {note, ...a}; }
+  const med = /약국|병원|의원|치과|한의|응급|과(\s|$)/.test(q), er = /응급/.test(q), dy = med && !er ? cDay(nq(q)) : null; let tip = [];
+  if (dy?.bad) return {note, html: '<p class="skn" style="padding-top:6px">날짜나 요일로 적어 주시면 그날 시간으로 찾아 드립니다. 예: 1월 1일 여는 약국, 일요일 치과</p>'};
+  if (/추천|좋은|잘하는|유명한|제일|최고/.test(raw)) tip.push('YSM은 추천이나 순위를 매기지 않습니다. 자료에 있는 곳을 그대로 보여 드립니다.');
+  if (dy) {
+    tip.push(dy.hol ? `${dy.n}은 공휴일이라 공휴일 시간으로 찾았습니다.` : `${dy.n} 시간으로 찾았습니다.`);
+    fDay = [dy.i, dy.hol ? '공휴일' : DAYN[dy.i] + '요일']; q = q.split(' ').filter(t => !/^(글피|내일모레|모레|내일|다음주|이번주|새해|첫날|신정|\d{1,2}일|\d{1,2}월\d{1,2}일|[월화수목금토일]요일에?)$/.test(t)).join(' ');
+  }
+  const fd = fDay, pre = tip.map(t => `<p class="skn">${h(t)}</p>`).join(''); let html;
+  try { html = pre + fRun(q); } finally { fDay = null; }
+  return {html, pre, fq: q, fd, note, next: med ? ['지금 연 곳은?', '일요일은?', '토요일은?'].filter(t => !T.length || !t.startsWith(T[0].slice(0, 2))) : []};
+}
+function cPrice(d, S, nod) {
+  const z = DG()[d]; if (!z || !z[2] && !z[3]) return null;
+  const one = (t, v, c) => `<div style="background:var(--${c})"><small>84㎡대 ${t}</small><b class="num">${v ? won(v[0]) : '거래 없음'}</b><small>${v ? `최근 ${P[v[2]]} ${v[1]}건의 중간값` : ''}</small></div>`;
+  const j = S.some(t => /전세/.test(t)), m = S.some(t => /매매/.test(t)), oth = S.find(t => { const x = /^(\d+)(.*)$/.exec(t); return x && !(/평/.test(x[2]) ? !/대/.test(x[2]) && x[1] >= 32 && x[1] <= 35 : /^8[45]$/.test(x[1])); }), T = [];
+  if (nod) T.push(`동을 적지 않아 ${d}으로 찾았습니다.`);
+  if (oth) T.push(`${oth} 값은 여기서 바로 보여 드리지 못해 84㎡대 값을 보여 드립니다. ${oth}는 아래 단지별 화면에서 확인하세요.`);
+  if (S.includes('호가')) T.push('집주인이 부르는 값(호가)이 아니라 실제로 거래된 값입니다.');
+  const o = DONGS().filter(x => x != d);
+  return {html: `<h4>${h(d)} 아파트 시세</h4>${T.map(t => `<p class="skn">${h(t)}</p>`).join('')}<div class="cc">${j && !m ? '' : one('매매', z[2], 'c1')}${m && !j ? '' : one('전세', z[3], 'c4')}</div><a href="#/동/${h(d)}"><span>${h(d)} 단지별 실거래 보기</span><span class="go">›</span></a><p class="skn">${srcSise()}</p>`, next: [`${o[Math.max(0, o.indexOf('나성동'))]}은?`, `${o[Math.max(0, o.indexOf('새롬동'))]}은?`]};
+}
+function cTrain(k, city, fl, pt, raw) {
+  const A = D.transit?.train || [], more = `<a href="#/교통"><span>오늘 열차 시간 모두 보기</span><span class="go">›</span></a>`, C = '(서울|용산|수서|강남|부산|대전|동대구|대구|광주송정|광주|목포|여수엑스포|여수expo|여수)역?', O = '(오송|조치원)역?', t2 = `<a href="${PGB()}time/"${PGB() ? ' target="_blank" rel="noopener"' : ''}><span>오는 열차·내일 열차 시간표<small class="s2">오송역·조치원역 양쪽 방향</small></span><span class="go">›</span></a>`;
+  // 여기 자료는 오늘 오송역·조치원역에서 떠나는 열차뿐이다. 오는 열차와 다른 날은 시간표 화면으로 보낸다
+  const go1 = new RegExp(O + '(에서|서(?!울)|출발|발)').test(k) || new RegExp(C + '(행|가는|까지|으로|로|도착)').test(k), come = new RegExp(C + '(에서|서(?!울)|출발|발|오는)').test(k) || new RegExp('(오송|조치원|세종)(역|시)?(행|가는|오는|까지|으로|로|도착)').test(k) || new RegExp(C + '.*' + O).test(k);
+  if (come && !new RegExp(O + '(에서|서(?!울)|출발|발)').test(k) && (!go1 || new RegExp(C + '(에서|서(?!울)|출발|발|오는)').test(k))) return {html: `<h4>세종으로 오는 열차</h4><p class="skn">오는 열차는 시간표 화면에서 보실 수 있습니다.</p>${t2}`};
+  const dy = cDay(k);
+  if (dy?.a || dy?.bad || /주말|휴일|이번주|다음주/.test(k)) return {html: `<h4>다른 날 열차</h4><p class="skn">${dy?.a == 1 ? '내일 열차는 아래 시간표 화면에 있습니다.' : 'YSM에는 오늘과 내일 열차만 있습니다. 그 뒤 날짜는 코레일·SRT 예매 화면에서 확인하세요.'}</p>${t2}`};
+  // 모르는 행선지는 서울로 바꿔 답하지 않는다. 말끝(역·행·은 …)은 낱말 끝에서만 뗀다
+  const un = city ? '' : raw.toLowerCase().replace(/[?!.,~]/g, ' ').split(/\s+/).map(t => t.replace(/오송역?|조치원역?|세종(시|역)?/g, '').replace(/ktx|srt|itx|새마을호?|무궁화호?|산천|열차|기차|고속철도|첫차|막차|시간표|시간|요금|가격|얼마예요|얼마|몇시|언제|지금|현재|오늘|아침|오전|오후|저녁|새벽|에서|까지|으로|출발|도착|가는|오는|타는|다음|제일|가장|빠른|있나요|있어요?|보여줘|알려줘|알려주세요|그럼|예매|시예요/g, '').replace(/(역|행|발|은|는|이|가|도|로|요|을|를|의|좀|편|표)+$/, '')).find(t => t.length > 1) || '';
+  if (un.length > 1) return {html: `<h4>열차</h4><p class="skn">‘${h(un)}’은(는) YSM 열차 자료에 없습니다. 오송역·조치원역에서 ${[...new Set(A.map(x => x.to))].map(h).join(', ')}(으)로 바로 가는 열차만 답할 수 있습니다.</p>${more}`, next: ['오송역에서 서울 가는 열차']};
+  const f = /조치원/.test(k) ? '조치원역' : /오송/.test(k) ? '오송역' : pt?.f || '오송역', t = city || pt?.t || '서울', X = A.find(x => x.from == f && x.to == t), n = KST(), now = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+  cprev = {tr: {f, t}, sj: [], tm: []};
+  const nx = [fl == '막차' ? '첫차는?' : '막차는?', f == '오송역' ? '조치원역에서는?' : '오송역에서는?'];
+  if (!X) return {html: `<h4>${h(f)} → ${h(t)}</h4><p class="skn">YSM 자료에 바로 가는 열차가 없습니다.</p>${more}`, next: nx.slice(1)};
+  const tp = /srt/.test(k) ? /SRT/ : /ktx/.test(k) ? /KTX/ : /무궁화/.test(k) ? /무궁화/ : /itx|새마을/.test(k) ? /ITX|새마을/ : null, L1 = X.L.filter(r => !tp || tp.test(r[2])), nt1 = tp && !L1.length, L0 = nt1 ? X.L : L1, D0 = L0.filter(r => r[0] >= '04:00'), dawn = L0.filter(r => r[0] < '04:00'), L = fl == '첫차' ? D0.slice(0, 1) : fl == '막차' ? L0.slice(-1) : L0.filter(r => r[0] >= now).slice(0, 4);
+  return {html: `<h4>${h(f)} → ${h(t)} · ${fl || '지금부터 떠나는 열차'}</h4>${L.map(r => `<div class="skm"><span><b class="num">${h(nt(r[0]))} 출발</b><small>${h(nt(r[1]))} 도착 · ${h(r[2])}</small></span><b class="num">${r[3] ? r[3].toLocaleString() + '원' : ''}</b></div>`).join('') || `<p class="skn">오늘 남은 열차가 없습니다.</p>`}${nt1 ? '<p class="skn">자료에 그 이름으로 구분된 열차가 없어 모든 열차에서 찾았습니다.</p>' : ''}${fl && dawn.length ? `<p class="skn">자정을 넘긴 ${dawn.map(r => h(r[0])).join(', ')} 출발 열차도 자료에 있습니다.</p>` : ''}${more}<p class="skn">${h(D.transit.asof).replace(/-/g, '.')} 운행 기준 · 날마다 다를 수 있으니 예매 화면에서 확인하세요.</p>`, next: nx};
+}
+function cWeather(k) {
+  const dy = cDay(k), tm = dy?.a == 1;
+  if (dy?.a > 1 || dy?.bad || /주말|휴일|이번주|다음주/.test(k)) { cprev = {wx: 1, sj: [], tm: []}; return {html: '<h4>세종 날씨</h4><p class="skn">YSM에는 오늘과 내일 예보만 있습니다. 그 뒤 날씨는 기상청에서 확인하세요.</p>', next: ['오늘은?', '내일은?']}; }
+  const G = wxSJ(), i = G.findIndex(x => x.d == tdy()), a = i < 0 ? null : G[i + (tm ? 1 : 0)], q = a && D.wx.aq?.[a.d]; cprev = {wx: 1, sj: [], tm: []};
+  return {html: `<h4>${tm ? '내일' : '오늘'} 세종 날씨</h4>${a ? `<div class="cc"><div style="background:var(--c3)"><small>${h(a.sky)}</small><b class="num">${a.mn}° / ${a.mx}°</b><small>비·눈 확률 ${a.pop}%</small></div><div style="background:var(--c4)"><small>미세먼지</small><b>${h(q?.PM10 || '자료 없음')}</b><small>${q?.PM25 ? '초미세 ' + h(q.PM25) : ''}</small></div></div><p class="skn">세종시 대표 예보 · 기상청 ${h(D.wx.asof)}, 에어코리아 예보</p>` : '<p class="skn">예보 자료를 받지 못했습니다.</p>'}`, next: [tm ? '오늘은?' : '내일은?']};
+}
+const cChip = q => `<button class="chip" data-cq="${h(q)}">${h(q)}</button>`;
+function cLog() {
+  if (!CL.length) return `<div class="ce"><p>동네·시설·시간을 넣어 물어보세요. 이어서 "일요일은?"처럼 짧게 물어도 됩니다.</p><div class="skc">${[`${my}에서 밤에 여는 약국`, `${my} 84㎡ 시세`, '오송역에서 서울 가는 열차', '내일 날씨', '이응패스', '쓰레기 버리는 법'].map(cChip).join('')}</div></div>`;
+  return CL.map((c, i) => `<div class="cq">${h(c.q)}</div><div class="ca skr" data-ci="${i}">${c.note ? `<p class="skn">찾은 말: ${h(c.note)}</p>` : ''}${c.html}</div>${i == CL.length - 1 && c.next?.length ? `<div class="skc">${c.next.map(cChip).join('')}</div>` : ''}`).join('');
+}
+function chatPage() {
+  return `<div class="wrap page chat"><div class="ch"><h1>물어보기</h1><button class="chip" data-cclr${CL.length ? '' : ' hidden'}>처음부터</button></div><div id="clog" role="log" aria-live="polite">${cLog()}</div>
+  <form class="cbar" id="cform"><input id="cin" placeholder="궁금한 것을 적어 보세요" aria-label="궁금한 것" enterkeyhint="send" autocomplete="off" maxlength="80">${C_SR ? `<button type="button" class="cmic" id="cmic" aria-label="말로 묻기" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ''}<button class="btn">묻기</button></form>
+  <p class="skn cnote">YSM 자료 안에서만 답합니다. 적은 말은 저장하지 않습니다.${C_SR ? ' 마이크를 쓰면 말소리가 브라우저 회사의 음성 인식으로 보내질 수 있습니다.' : ''}</p></div>`;
+}
+function cSend(q) {
+  q = (q || '').trim().slice(0, 80); if (!q) return; let r;
+  try { r = cAnswer(q); } catch (e) { console.error(e); r = {html: '<p class="skn">답을 만들지 못했습니다. 다른 말로 물어보세요.</p>'}; }
+  CL.push({q, ...r, fa: FA}); if (CL.length > 20) CL.shift();
+  $('#clog').innerHTML = cLog(); $('[data-cclr]').hidden = false; const Q = document.querySelectorAll('#clog .cq'), e = Q[Q.length - 1];
+  scrollTo({top: e.getBoundingClientRect().top + scrollY - 76, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+}
+const C_SR = CHAT && (window.SpeechRecognition || window.webkitSpeechRecognition);
+if (CHAT) {
+  document.addEventListener('submit', e => { if (e.target.id != 'cform') return; e.preventDefault(); const i = $('#cin'), q = i.value; i.value = ''; if (TOUCH) i.blur(); cSend(q); });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.chat [data-cq],.chat [data-cclr],.chat [data-fq],.chat [data-fmore],.chat [data-fa],#cmic'); if (!t) return;
+    if (t.id == 'cmic') return cMic();
+    if (t.dataset.cq || t.dataset.fq) return cSend(t.dataset.cq || t.dataset.fq);
+    if ('cclr' in t.dataset) { CL = []; cprev = null; route(); scrollTo(0, 0); return; }
+    const c = CL[+t.closest('[data-ci]').dataset.ci];
+    if (t.dataset.fmore) { fMore = 1; fDay = c.fd || null; try { c.html = (c.pre || '') + fRun(c.fq || c.q); c.fa = FA; } finally { fMore = 0; fDay = null; } const y = scrollY; $('#clog').innerHTML = cLog(); scrollTo(0, y); return; }
+    e.preventDefault(); const [u, fn] = c.fa[+t.dataset.fa], r = fn(); if (!(r instanceof Promise)) go(u);
+  });
+}
+function cMic() {
+  const b = $('#cmic'); if (crec) { crec.stop(); return; }
+  const r = crec = new C_SR(); r.lang = 'ko-KR'; r.interimResults = false; r.maxAlternatives = 1; b.setAttribute('aria-pressed', 'true'); toast('듣고 있습니다. 말씀해 주세요');
+  r.onresult = e => { const q = e.results[0][0].transcript; if ($('#cin')) cSend(q); };
+  r.onerror = e => toast(/not-allowed|service/.test(e.error) ? '마이크를 쓸 수 없습니다. 글자로 적어 주세요' : e.error == 'no-speech' ? '말소리를 듣지 못했습니다' : '음성 인식이 되지 않았습니다. 글자로 적어 주세요');
+  r.onend = () => { crec = null; $('#cmic')?.setAttribute('aria-pressed', 'false'); };
+  try { r.start(); } catch { crec = null; b.setAttribute('aria-pressed', 'false'); toast('마이크를 켜지 못했습니다'); }
+}
+// 사진은 화면에 가까워질 때만 받는다(12/28). 그림 파일은 그대로 둔다(변경 금지 사진이 있음)
+function picLoad() {
+  const I = document.querySelectorAll('#v img[data-s]'); if (!I.length) return; const put = i => { i.src = i.dataset.s; i.removeAttribute('data-s'); };
+  if (!('IntersectionObserver' in window)) { I.forEach(put); return; }
+  const o = new IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { put(e.target); o.unobserve(e.target); } }), {rootMargin: '400px 160px'}); I.forEach(i => o.observe(i));
+}
+
 // ───── 길 찾기
 // 글자를 치는 동안 입력 칸은 그대로 두고 그 아래 결과만 바꾼다. 칸까지 다시 그리면 한글 조합이 끊겨 'ㅁㅣㅇㅛㅇ'처럼 풀린다(12/23 대표님 지적)
 function typeIn(id, page, set) {
@@ -1337,7 +1483,7 @@ function typeIn(id, page, set) {
 }
 function route() {
   const p = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/'), k = p[0] || '', v = p.slice(1).join('/');
-  const R = {'': home, 맛집: food, 브리핑: brief, 광고안내: adinfo, 부동산: realty, 동네: town, 학교: school, 아이: kids, 병원: hosp, 공원: park, 가볼: goPage, 운동: sport, 인구: popPage, 가게: shopPage, 행사: evPage, 센터: centerPage, 시청: govPage, 지도: mapPage, 청약: apply, 소식: news, 교통: transit, 전체: all, 저장: savedPage, 출처: sources};
+  const R = {'': home, 맛집: food, 브리핑: brief, 광고안내: adinfo, 부동산: realty, 동네: town, 학교: school, 아이: kids, 병원: hosp, 공원: park, 가볼: goPage, 운동: sport, 인구: popPage, 가게: shopPage, 행사: evPage, 센터: centerPage, 시청: govPage, 지도: mapPage, 청약: apply, 소식: news, 교통: transit, 전체: all, 저장: savedPage, 출처: sources, ...(CHAT ? {물어보기: chatPage} : {})};
   if (k != route.k) { shq = ''; shn = 60; shl = shm = fdm = -1; lcq = ''; lcs = '전체'; gvq = ''; gvn = 40; gvc = '전체'; route.k = k; }
   let html;
   if (k == '동') html = dong(v); else if (k == '단지') html = apt(v); else if (R[k]) html = R[k](); else if (SOON[k]) html = soon(k); else html = notfound();
@@ -1345,7 +1491,7 @@ function route() {
   $('#v').innerHTML = html; nav(k == '단지' || k == '동' ? '부동산' : SUB[k]?.[0] || k);
   document.title = (k ? (k == '광고안내' ? '광고·추천 표시 원칙' : k == '단지' ? BY[v]?.n || '' : k == '동' ? v : k) + ' · ' : '') + 'YSM · Your Sejong Map';
   const hq = $('#hq'); if (hq) { hq.onkeydown = e => { if (e.key == 'Enter') ask(hq.value); }; $('#hqb').onclick = () => ask(hq.value); }
-  sideArrows();
+  sideArrows(); picLoad();
   document.querySelectorAll('.dchips').forEach(w => { const o = w.querySelector('.on'); if (o) w.scrollLeft = o.offsetLeft - w.offsetLeft - 64; });
   const bt = $('#bt'), bdg = $('#bdg'); if (bt) { const sv = () => { const B = store.get('brief', {t: '07:00', d: my, on: {날씨: true, 급식: false, '청약 마감': true, 행사: false}}); B.t = bt.value; B.d = bdg.value; store.set('brief', B); toast('이 기기에 저장했습니다'); }; bt.onchange = sv; bdg.onchange = sv; }
   const aq = $('#aq'); if (aq) aq.oninput = () => { const q = aq.value.replace(/\s/g, ''); $('#ahit').innerHTML = q ? D.sise.cx.filter(c => (c.d + c.n).replace(/\s/g, '').includes(q)).sort((a, b) => deals(b) - deals(a)).slice(0, 12).map(aptRow).join('') || '<p>찾는 아파트가 없습니다.</p>' : ''; };
