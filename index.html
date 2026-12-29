@@ -146,9 +146,9 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13px;color:var(
 <div class="sk" id="sk" role="dialog" aria-modal="true" aria-label="찾기"><div class="skb"><input id="skq" placeholder="아파트, 동, 학교, 메뉴 이름" autocomplete="off" aria-label="찾을 말"><div class="skr" id="skr"></div></div></div>
 <script>
 const $ = s => document.querySelector(s), h = s => String(s ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
-// 물어보기와 가벼운 첫 화면(12/28 만듦). 대표님 '공개해' 뒤 true. 그 전에는 내 컴퓨터에서 ?chat=1 로만 보인다
-const CHAT = false || (location.hostname == 'localhost' && /[?&]chat=1/.test(location.search));
-// 응급실은 외래 진료 시간으로 거르지 않는다(12/28 검수). 공개 전 false
+// 물어보기와 가벼운 첫 화면(12/28 만듦). 12/29 대표님 "공개해" → true
+const CHAT = true;
+// 응급실은 외래 진료 시간으로 거르지 않는다(12/28 검수, 12/29 공개)
 const ERFIX = false || CHAT || (location.hostname == 'localhost' && /[?&]er=1/.test(location.search));
 const PIC = u => CHAT ? `src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-s="${h(u)}"` : `src="${h(u)}"`;
 const won = v => { const a = Math.floor(v / 1e4), b = Math.round(v % 1e4); return (a ? a + '억' : '') + (a && b ? ' ' : '') + (b || !a ? b.toLocaleString() + '만' : '') + '원'; };
